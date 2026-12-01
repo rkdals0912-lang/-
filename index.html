@@ -543,7 +543,7 @@ body.workspace-open #homeView{display:none;}
 <body class="worker-mode">
 
 <header>
-  <div><h1>LABEL PRINT SYSTEM <span class="tag" style="margin-left:8px;">생산계획 기반 출력 · LOT 규칙 · v4.22</span></h1></div>
+  <div><h1>LABEL PRINT SYSTEM <span class="tag" style="margin-left:8px;">생산계획 기반 출력 · LOT 규칙 · 변경 이력 · v4.23</span></h1></div>
   <div class="meta">
     <span>작업자</span><input type="text" id="workerName" placeholder="이름 입력">
     <span id="clock"></span>
@@ -753,6 +753,7 @@ table.plTable td.lb{background:#eef4fb;padding:4px;}
       <div class="mesActions">
         <button type="button" class="mesBtn" id="pbReload" title="다른 기기에서 추가한 계획까지 다시 불러오기">↻ 새로고침</button>
         <button type="button" class="mesBtn adminOnly" id="pbPasteBtn">계획 붙여넣기</button>
+        <button type="button" class="mesBtn" id="pbAuditBtn">변경 이력</button>
         <button type="button" class="mesBtn adminOnly" id="pbManualBtn">＋ 직접 작업지시 추가</button>
         <button type="button" class="mesBtn" id="pbCollapse">접기</button>
       </div>
@@ -769,12 +770,12 @@ table.plTable td.lb{background:#eef4fb;padding:4px;}
         <div class="grow"><label>제품 검색</label><input type="text" class="field" id="pbSearch" placeholder="품목코드 또는 제품명"></div>
       </div>
       <div id="pbPaste" class="mesPaste adminOnly" style="display:none;">
-        <div class="mesHint">엑셀에서 <b>날짜 ⇥ 설비 ⇥ 제품명(또는 품목코드) ⇥ 배치 수 ⇥ 배치 크기kg</b> 열을 복사해 붙여넣으세요. 한 줄 = 계획 1건.</div>
+        <div class="mesHint">엑셀에서 <b>날짜 ⇥ 설비 ⇥ 제품명(또는 품목코드) ⇥ 배치 수 ⇥ 배치 크기kg ⇥ 현장알림(예: 5/3드럼, 선택)</b> 열을 복사해 붙여넣으세요. 한 줄 = 계획 1건.</div>
         <textarea id="pbPasteText" placeholder="2026-11-23&#9;M2&#9;O410_White(HBF)&#9;1&#9;820"></textarea>
         <div style="display:flex;gap:8px;justify-content:flex-end;"><button type="button" class="mesBtn" id="pbPasteCancel">취소</button><button type="button" class="mesBtn primary" id="pbPasteAdd">계획 추가</button></div>
       </div>
       <div class="mesTableWrap"><table class="mesTable" id="pbTable">
-        <thead><tr><th style="width:110px;">상태</th><th style="width:108px;">생산일</th><th style="width:62px;">설비</th><th>제품</th><th>LOT 규칙</th><th style="width:96px;text-align:right;">배치 수</th><th style="width:110px;text-align:right;">배치 크기</th><th class="adminOnly" style="width:300px;">작업지시 만들기</th></tr></thead>
+        <thead><tr><th style="width:110px;">상태</th><th style="width:108px;">생산일</th><th style="width:62px;">설비</th><th>제품</th><th>LOT 규칙</th><th style="width:96px;text-align:right;">배치 수</th><th style="width:110px;text-align:right;">배치 크기</th><th class="adminOnly" style="width:230px;">라벨 작업지시</th></tr></thead>
         <tbody id="pbTbody"></tbody>
       </table></div>
     </div>
@@ -2062,9 +2063,9 @@ async function renderPlanBoard(){
     if(p){ const r=pbRuleFor(p); if(r){ let ex=''; try{ const ns=pbNextSeq(it,p); ex=renderLotPattern(r.pattern,{date:it.date,machine:it.machine,batchCount:String(ns.pseq),batchSeq:ns.bseq,lotSeq:1},1,p); }catch(e){}
       ruleCell=`<div class="pbRule"><code>${pbEsc(r.pattern)}</code><span class="m">${pbEsc(lotRuleMeaning(r.pattern))}</span>${rem&&ex?`<span class="ex" title="다음에 만들어질 작업지시의 LOT (드럼 1번 기준)">다음 LOT ${pbEsc(ex)}</span>`:''}</div>`; } }
     const prodCell=p?`<div class="pbProd">${pbEsc(p.shortName||p.name||p.scheduleName||it.product)}</div><div class="pbCode">${pbEsc(p.code||'')}${(p.shortName||p.name)!==it.product?` · 계획명 ${pbEsc(it.product)}`:''}</div>`:`<div style="font-weight:800;">${pbEsc(it.product)}</div><div class="pbNo">제품마스터에서 찾지 못함</div>`;
-    const make=rem&&p?`<div class="pbMake"><label class="sh" style="margin:0!important;">☀ 주간 <input type="number" min="0" max="${rem}" data-pbsh="d" value="${rem}"></label><label class="sh" style="margin:0!important;">🌙 야간 <input type="number" min="0" max="${rem}" data-pbsh="n" value="0"></label><button type="button" class="mesBtn primary sm" data-pbmake="${pbEsc(it.id)}">작업지시 만들기</button><button type="button" class="pbDel" data-pbdel="${pbEsc(it.id)}" title="계획 삭제">✕</button></div>`
+    const make=rem&&p?`<div class="pbMake"><button type="button" class="mesBtn primary sm" data-pblabel="${pbEsc(it.id)}">라벨 작업지시</button>${moved>0?`<button type="button" class="mesBtn sm" data-pbview="${pbEsc(it.date)}">보기</button>`:''}<button type="button" class="pbDel" data-pbdel="${pbEsc(it.id)}" title="계획 삭제">✕</button></div>`
       :`<div class="pbMake">${moved>0?`<button type="button" class="mesBtn sm" data-pbview="${pbEsc(it.date)}">작업지시 보기</button>`:''}<button type="button" class="pbDel" data-pbdel="${pbEsc(it.id)}" title="계획 삭제">✕</button></div>`;
-    return `<tr class="${rem?'':'done'}" data-pbid="${pbEsc(it.id)}"><td>${st}</td><td>${pbEsc(it.date)}</td><td class="mc">${pbEsc(it.machine||'—')}</td><td>${prodCell}</td><td>${ruleCell}</td><td class="num pbRem">${rem} <small>/ ${Number(it.batches)||0}</small></td><td class="num">${it.size?pbEsc(plFmt(it.size))+' KG':'—'}</td><td class="adminOnly">${make}</td></tr>`;
+    return `<tr class="${rem?'':'done'}" data-pbid="${pbEsc(it.id)}"><td>${st}</td><td>${pbEsc(it.date)}${it.shift?`<div class="pbCode">${pbEsc(it.shift)}</div>`:''}</td><td class="mc">${pbEsc(it.machine||'—')}</td><td>${prodCell}</td><td>${ruleCell}</td><td class="num pbRem">${rem} <small>/ ${Number(it.batches)||0}</small></td><td class="num">${it.size?pbEsc(plFmt(it.size))+' KG':'—'}${it.note?`<div class="pbCode" style="font-weight:600;text-align:right;">${pbEsc(it.note)}</div>`:''}</td><td class="adminOnly">${make}</td></tr>`;
   }).join('');
 }
 function pbShowOrders(date,selectId){
@@ -3376,6 +3377,7 @@ function renderOrderList(){
     let lotDisplay = `제품순번 ${o.batchCount||1} · 배치순번 ${o.batchSeq||1}`;
     if(o.customLot && String(o.customLot).trim()){
       lotDisplay = String(o.customLot).trim();
+      if(/\{DRUM2?\}/.test(lotDisplay)){ const f=1+(lotDrumOffset(o)||0), t=f+Math.max(1,Math.round(Number(o.batchDrums)||1))-1; lotDisplay=lotDisplay.replace(/\{DRUM2?\}/g,`[${f}~${t}]`); }
     }else if(p){
       try{
         const labelCode = o.labelCode || '';
@@ -3391,6 +3393,7 @@ function renderOrderList(){
   <div class="sub" style="padding-left:30px;font-size:13px;font-weight:800;color:#16345c;">${escapeHtml(lotDisplay)}${o.status==='done'?' <span style="color:#1b7a3a;">· 완료</span>':''}</div>
   <div class="cardActions adminOnly" style="position:absolute;top:8px;right:8px;display:flex;gap:4px;align-items:center;z-index:2;">
     <button type="button" class="editOrderBtn" data-edit="${o.id}" style="font-size:11px;color:var(--navy);background:#eef2f7;border:1px solid #ccd5e0;border-radius:4px;cursor:pointer;padding:2px 7px;font-weight:700;">수정</button>
+    <button type="button" class="editOrderBtn" data-audit="${o.id}" style="font-size:11px;color:var(--navy);background:#fff;border:1px solid #ccd5e0;border-radius:4px;cursor:pointer;padding:2px 7px;font-weight:700;">이력</button>
     <button type="button" class="del" data-del="${o.id}">삭제</button>
   </div>
 </div>`;
@@ -3551,9 +3554,23 @@ async function saveEditOrderChanges(){
   const manualLotInput=String($('editOrderManualInput')?.value||'').trim().toUpperCase();
 
   const variants=availableVariants(p);
-  const variant=variants[0]||'';
-  const labelCode=normalizeSelectedLabelType(p,'',variant);
+  const sameProduct=String(order.productCode||'')===String(p.code||'')&&String(order.productMasterId||'')===String(p.masterId||'');
+  const variant=(sameProduct&&order.variant)?order.variant:(variants[0]||'');
+  const labelCode=(sameProduct&&order.labelCode)?order.labelCode:normalizeSelectedLabelType(p,'',variant);
   const ruleId=labelEffectiveLotRule(p,labelCode,variant)||getProductLotRuleId(p);
+
+  // v4.23: 이미 출력된 LOT가 바뀌면 변경 사유를 받아 변경 이력에 남긴다.
+  try{
+    const beforeLot=String(computeLotInfo(order,1).lot||'');
+    const draft={...order,date:$('editOrderDate')?.value||todayISO(),shift:$('editOrderShift')?.value||'주간',machine:$('editOrderMachine')?.value||'M1',productIdx:prodIdx,productMasterId:p.masterId||'',productCode:p.code||'',batchSeq:Math.max(1,+$('editOrderBatchSeq')?.value||1),batchCount:String(Math.max(1,+$('editOrderBatchCount')?.value||1)),customLot,manualLotInput,labelCode,variant,lotRuleId:ruleId};
+    const afterLot=String(computeLotInfo(draft,1).lot||'');
+    if(beforeLot!==afterLot && typeof auditIsPrinted==='function' && auditIsPrinted(order.productCode,beforeLot)){
+      const why=prompt(`이미 라벨이 출력된 LOT입니다.\n${beforeLot} → ${afterLot}\n\n변경 사유를 입력하세요 (취소하면 저장하지 않습니다)`,'');
+      if(why===null||!String(why).trim()){ flash('변경 사유가 없어 저장하지 않았습니다',true); return; }
+      window.KSA_AUDIT_REASON=String(why).trim();
+    }
+  }catch(e){ console.warn(e); }
+  window.KSA_AUDIT_SOURCE='작업지시 수정';
 
   order.date=$('editOrderDate')?.value||todayISO();
   order.shift=$('editOrderShift')?.value||'주간';
@@ -3568,8 +3585,11 @@ async function saveEditOrderChanges(){
   order.batchCount=String(Math.max(1,+$('editOrderBatchCount')?.value||1));
   order.batchDrums=Math.round(drums);
   order.batchWeight=weight;
+  const lotChanged=String(order.customLot||'')!==String(customLot||'');
   order.customLot=customLot;
   order.manualLotInput=manualLotInput;
+  // v4.23: 묶음 LOT는 묶음 안 모든 배치가 같은 LOT를 쓰므로 함께 바꾼다.
+  if(order.bundleId&&lotChanged&&customLot) (workOrders||[]).forEach(x=>{ if(x!==order&&x.bundleId===order.bundleId) x.customLot=customLot; });
   order.memo=String($('editOrderMemo')?.value||'').trim();
   order.labelCode=labelCode;
   order.variant=variant;
@@ -4109,7 +4129,7 @@ function refreshActiveOrderPanel(){
   const info=computeLotInfo(o,1,activeRuleId,activeLabelCode);
   $('prodNameOut').textContent=`${p.shortName||p.name||p.scheduleName||''}${p.color?` ${p.color}`:''} (${o.shift})`;
   $('lotOut').textContent=info.lot;
-  try{ const lb=$('lotBriefOut'); if(lb){ if(info.ruleId==='CUSTOM'){ lb.innerHTML='<div class="lbRow"><span class="lbName">직접 지정한 LOT</span><span class="lbMean">작업지시 수정에서 입력한 값이 우선 적용됩니다</span></div>'; } else { const r=getLotRuleById(activeRuleId||getProductLotRuleId(p)); lb.innerHTML=lotRuleBriefHTML(r)+lotBreakdownHTML(r.pattern,o,1,p); } lb.style.display='block'; } }catch(_){}
+  try{ const lb=$('lotBriefOut'); if(lb){ if(info.ruleId==='CUSTOM'){ if(o.bundleId){ const mem=(workOrders||[]).filter(x=>x.bundleId===o.bundleId); lb.innerHTML=`<div class="lbRow"><span class="lbName">묶음 LOT</span><span class="lbMean">${mem.length}개 배치를 LOT 하나로 묶음 · 이 배치(배치순번 ${pad2(o.batchSeq||1)}) 드럼 No.${o.drumFrom||1} ~ ${o.drumTo||o.batchDrums}</span></div>`; } else lb.innerHTML='<div class="lbRow"><span class="lbName">직접 지정한 LOT</span><span class="lbMean">작업지시 수정에서 입력한 값이 우선 적용됩니다</span></div>'; } else { const r=getLotRuleById(activeRuleId||getProductLotRuleId(p)); lb.innerHTML=lotRuleBriefHTML(r)+lotBreakdownHTML(r.pattern,o,1,p); } const lm=labelMasterOf(activeLabelCode); lb.innerHTML+=`<div class="ruleApplied"><span>라벨 <b>${escapeHtml(activeLabelCode||'-')}</b></span><span>제조일 <b>${escapeHtml(info.mfgRuleName||'생산일자 그대로')}</b>${lm&&lm.mfgRuleId?' <i>라벨</i>':''}${info.mfgActive&&info.mfg?` → ${escapeHtml(info.mfg)}`:''}</span><span>EXP <b>${escapeHtml(info.expRuleName||'-')}</b>${lm&&lm.expRuleId?' <i>라벨</i>':' <i>제품</i>'}${info.exp?` → ${escapeHtml(info.exp)}`:''}</span>${lm&&(lm.varKeys||[]).length?`<span>변수 <b>${lm.varKeys.length}개</b> <i>라벨</i></span>`:''}</div>`; lb.style.display='block'; } }catch(_){}
   $('dateExpOut').textContent=`${info.prodDateDisp} → ${info.exp}`;
   $('completeOrder').style.display='block';$('batchDrumsOut').textContent=o.batchDrums+((()=>{ const f=lotDrumOffset(o); return f>0?` (No.${f+1}~${f+Math.round(Number(o.batchDrums)||0)} · 같은 LOT 이어서)`:''; })());$('batchWeightOut').textContent=(o.batchWeight==null||o.batchWeight==='')?'수기':o.batchWeight;$('nextDrumOut').textContent=liveDrumCounter;
 }
@@ -7141,11 +7161,12 @@ async function saveLotRuleFromForm(){
   const editId=$('lrEditId').value,old=LOT_RULES.find(r=>r.id===editId);
   const obj={id:editId||`LOT_CUSTOM_${Date.now()}`,name,pattern,expiryMode:$('lrExpiryMode').value,expiryValue:+$('lrExpiryValue').value||0,expiryFormat:$('lrExpiryFormat').value,description:$('lrDescription').value.trim(),system:!!old?.system};
   const i=LOT_RULES.findIndex(r=>r.id===obj.id); if(i>=0) LOT_RULES[i]=obj; else LOT_RULES.push(obj);
-  await saveLotRules(); refreshPmLotRuleOptions(); refreshPmExpRuleOptions(); refreshLabelMasterLotRuleOptions(); renderLotRuleTable(); renderPmTable(); renderLabelTypePickers(); renderLabelMasterList(); renderPmLabelChecklist(); resetLotRuleForm(); flash('LOT 규칙을 저장했습니다');
+  await saveLotRules(); refreshPmLotRuleOptions(); refreshPmExpRuleOptions(); refreshLabelMasterLotRuleOptions(); renderLotRuleTable(); renderPmTable(); renderLabelTypePickers(); renderLabelMasterList(); renderPmLabelChecklist(); resetLotRuleForm(); rulesChangedRefresh(); flash('LOT 규칙을 저장했습니다');
 }
 async function deleteLotRule(id){
   const r=LOT_RULES.find(x=>x.id===id); if(!r||r.system)return; const used=allMasterProducts().filter(p=>getProductLotRuleId(p)===id);
   if(used.length){flash(`이 규칙을 사용하는 품목이 ${used.length}개 있어 삭제할 수 없습니다`,true);return;}
+  const usedLb=allLabelMaster().filter(x=>x.lotRuleId===id); if(usedLb.length){flash(`이 규칙을 사용하는 라벨이 ${usedLb.length}개 있어 삭제할 수 없습니다 (${usedLb.map(x=>x.labelCode).join(', ')})`,true);return;}
   if(!confirm(`${r.name} 규칙을 삭제하시겠습니까?`))return; LOT_RULES=LOT_RULES.filter(x=>x.id!==id); await saveLotRules(); refreshPmLotRuleOptions(); renderLotRuleTable(); renderLabelMasterList(); renderPmLabelChecklist(); flash('LOT 규칙을 삭제했습니다');
 }
 function showLotRules(){
@@ -7164,7 +7185,7 @@ function updateErPreview(){ if(!$('erPreview'))return; const r={mode:$('erMode')
 function resetExpRuleForm(){ $('erEditId').value='';$('erName').value='';$('erMode').value='product_days';$('erValue').value='0';$('erFormat').value='YYYY-MM-DD';$('erDescription').value='';$('erSaveBtn').textContent='+ EXP 규칙 등록';updateErPreview(); }
 function renderExpRuleTable(){ if(!$('erTableBody'))return; $('erCount').textContent=`${EXP_RULES.length}개`; $('erTableBody').innerHTML=EXP_RULES.map(r=>`<tr><td><b>${escapeHtml(r.name)}</b>${r.system?'<br><span class="masterBadge">기본</span>':''}</td><td>${escapeHtml(expRuleText(r))}</td><td>${escapeHtml(r.format||'')}</td><td><code>${escapeHtml(expRuleSample(r))}</code></td><td><button class="miniBtn edit" data-er-edit="${r.id}">수정</button>${r.system?'':` <button class="miniBtn del" data-er-del="${r.id}">삭제</button>`}</td></tr>`).join(''); $('erTableBody').querySelectorAll('[data-er-edit]').forEach(b=>b.addEventListener('click',()=>editExpRule(b.dataset.erEdit))); $('erTableBody').querySelectorAll('[data-er-del]').forEach(b=>b.addEventListener('click',()=>deleteExpRule(b.dataset.erDel))); }
 function editExpRule(id){const r=EXP_RULES.find(x=>x.id===id);if(!r)return;$('erEditId').value=r.id;$('erName').value=r.name||'';$('erMode').value=r.mode||'product_days';$('erValue').value=r.value??0;$('erFormat').value=r.format||'YYYY-MM-DD';$('erDescription').value=r.description||'';$('erSaveBtn').textContent='EXP 규칙 수정 저장';updateErPreview();}
-async function saveExpRuleFromForm(){const name=$('erName').value.trim();if(!name){flash('EXP 규칙명을 입력하세요',true);return;}const id=$('erEditId').value,old=EXP_RULES.find(x=>x.id===id);const obj={id:id||`EXP_CUSTOM_${Date.now()}`,name,mode:$('erMode').value,value:+$('erValue').value||0,format:$('erFormat').value,description:$('erDescription').value.trim(),system:!!old?.system};const i=EXP_RULES.findIndex(x=>x.id===obj.id);if(i>=0)EXP_RULES[i]=obj;else EXP_RULES.push(obj);await saveExpRules();refreshPmExpRuleOptions();refreshLabelMasterExtraOptions();renderExpRuleTable();renderPmTable();resetExpRuleForm();flash('EXP 규칙을 저장했습니다');}
+async function saveExpRuleFromForm(){const name=$('erName').value.trim();if(!name){flash('EXP 규칙명을 입력하세요',true);return;}const id=$('erEditId').value,old=EXP_RULES.find(x=>x.id===id);const obj={id:id||`EXP_CUSTOM_${Date.now()}`,name,mode:$('erMode').value,value:+$('erValue').value||0,format:$('erFormat').value,description:$('erDescription').value.trim(),system:!!old?.system};const i=EXP_RULES.findIndex(x=>x.id===obj.id);if(i>=0)EXP_RULES[i]=obj;else EXP_RULES.push(obj);await saveExpRules();refreshPmExpRuleOptions();refreshLabelMasterExtraOptions();renderExpRuleTable();renderPmTable();resetExpRuleForm();rulesChangedRefresh();flash('EXP 규칙을 저장했습니다');}
 async function deleteExpRule(id){const r=EXP_RULES.find(x=>x.id===id);if(!r||r.system)return;const used=allMasterProducts().filter(p=>getProductExpRuleId(p)===id);if(used.length){flash(`이 규칙을 사용하는 품목이 ${used.length}개 있어 삭제할 수 없습니다`,true);return;}const usedLb=allLabelMaster().filter(x=>x.expRuleId===id);if(usedLb.length){flash(`이 규칙을 사용하는 라벨이 ${usedLb.length}개 있어 삭제할 수 없습니다 (${usedLb.map(x=>x.labelCode).join(', ')})`,true);return;}if(!confirm(`${r.name} 규칙을 삭제하시겠습니까?`))return;EXP_RULES=EXP_RULES.filter(x=>x.id!==id);await saveExpRules();refreshPmExpRuleOptions();refreshLabelMasterExtraOptions();renderExpRuleTable();flash('EXP 규칙을 삭제했습니다');}
 function showExpRules(){openWorkspace();if(!isAdmin){flash('관리자 모드에서만 사용할 수 있습니다',true);return;}$('opView').style.display='none';$('editorView').style.display='none';$('productMasterView').style.display='none';$('lotRuleView').style.display='none';$('expRuleView').style.display='block';if($('freePrintView'))$('freePrintView').style.display='none';document.body.classList.remove('editing');['tabBatch','tabLive','tabEditor','tabProductMaster','tabLotRules','tabFreePrint'].forEach(id=>$(id).classList.remove('active'));$('tabExpRules').classList.add('active');renderExpRuleTable();resetExpRuleForm();}
 
@@ -7216,7 +7237,7 @@ async function saveMfgRuleFromForm(){
   const id=$('mrEditId').value, old=MFG_RULES.find(x=>x.id===id);
   const obj={id:id||`MFG_CUSTOM_${Date.now()}`,name,mode:$('mrMode').value,value:Math.trunc(+$('mrValue').value||0),format:$('mrFormat').value,description:$('mrDescription').value.trim(),system:!!old?.system};
   const i=MFG_RULES.findIndex(x=>x.id===obj.id); if(i>=0) MFG_RULES[i]=obj; else MFG_RULES.push(obj);
-  await saveMfgRules(); refreshLabelMasterExtraOptions(); renderMfgRuleTable(); resetMfgRuleForm();
+  await saveMfgRules(); refreshLabelMasterExtraOptions(); renderMfgRuleTable(); resetMfgRuleForm(); rulesChangedRefresh();
   try{ autoPreviewOrder(); }catch(e){}
   flash('제조일자 규칙을 저장했습니다');
 }
@@ -7495,7 +7516,7 @@ async function saveVrFromForm(){
   if(CUSTOM_VARS.some((x,i)=>x.key.toLowerCase()===v.key.toLowerCase()&&i!==editIdx)){flash('이미 있는 변수명입니다',true);return;}
   if(editIdx>=0) CUSTOM_VARS[editIdx]={...CUSTOM_VARS[editIdx],...v,key:CUSTOM_VARS[editIdx].key};
   else CUSTOM_VARS.push(v);
-  await saveCustomVars(); renderVrTable(); resetVrForm(); flash('변수를 저장했습니다. 라벨 서식 편집기의 변수 목록에서 선택할 수 있습니다');
+  await saveCustomVars(); renderVrTable(); resetVrForm(); rulesChangedRefresh(); flash('변수를 저장했습니다. 라벨 서식 편집기의 변수 목록에서 선택할 수 있습니다');
 }
 function vbSampleCtx(){
   let a={},b={};
@@ -9711,7 +9732,11 @@ async function plPlanAdd(rows){
   (rows||[]).forEach(r=>{
     const date=plPlanDate(r.date), product=String(r.product||'').trim(), batches=Math.round(plPlanNum(r.batches));
     if(!date||!product||batches<1) return;
-    PL_PLAN.push({id:'P'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),date,machine:plMachineLabel(r.machine),product,batches,size:plPlanNum(r.size),moved:0}); n++;
+    // v4.23: 근무조·품목코드·현장알림(드럼 수)·외부(MES) 작업 ID도 보관. 같은 extId는 새로 만들지 않고 갱신한다.
+    const extra={shift:String(r.shift||'').includes('야')?'야간':(String(r.shift||'').includes('주')?'주간':''),code:String(r.code||'').trim(),note:String(r.note||'').trim(),drums:Array.isArray(r.drums)?r.drums.map(x=>Math.round(Number(x)||0)).filter(x=>x>0):[],extId:String(r.extId||'').trim()};
+    const ex=extra.extId?PL_PLAN.find(x=>x.extId===extra.extId):null;
+    if(ex){ Object.assign(ex,{date,machine:plMachineLabel(r.machine),product,batches:Math.max(batches,ex.moved||0),size:plPlanNum(r.size)},extra); n++; return; }
+    PL_PLAN.push({id:'P'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),date,machine:plMachineLabel(r.machine),product,batches,size:plPlanNum(r.size),moved:0,...extra}); n++;
   });
   if(n){ await plPlanSave(); if($('plPlanPanel')?.style.display!=='none') plRenderPlan(); }
   return n;
@@ -9720,10 +9745,10 @@ window.KSA_PLAN_ADD=plPlanAdd;
 function plPlanParse(text){
   return String(text||'').replace(/\r/g,'').split('\n').map(l=>l.trim()).filter(Boolean).map(l=>{
     const c=l.includes('\t')?l.split('\t'):l.split(/\s{2,}|,/);
-    return {date:c[0],machine:c[1],product:c[2],batches:c[3],size:c[4]};
+    return {date:c[0],machine:c[1],product:c[2],batches:c[3],size:c[4],note:c[5]||''};
   });
 }
-function plPlanMatch(item){ try{ const m=matchScheduleProduct(item.product,''); return m&&m.product?m:null; }catch(e){ return null; } }
+function plPlanMatch(item){ try{ const m=matchScheduleProduct(item.product,item.code||''); if(m&&m.product) return m; if(item.code){ const m2=matchScheduleProduct('',item.code); if(m2&&m2.product) return m2; } return null; }catch(e){ return null; } }
 async function plRenderPlan(){
   const box=$('plPlanPanel'); if(!box) return;
   await plPlanLoad();
@@ -10336,6 +10361,259 @@ initApp();
 applyHomePerms();
 setTimeout(showHome,0);
 </script>
+<!-- ===== v4.23 변경 이력 · 라벨 작업지시(드럼/LOT 지정) · 규칙 즉시 반영 ===== -->
+<style>
+.ruleApplied{display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:9px;padding-top:8px;border-top:1px dashed var(--mes-line);font-size:12px;color:var(--mes-sub);}
+.ruleApplied b{color:#111827;} .ruleApplied i{font-style:normal;font-size:10.5px;font-weight:800;color:var(--mes-blue);background:var(--mes-blue-l);border-radius:6px;padding:1px 5px;}
+.ksaModal{position:fixed;inset:0;background:rgba(17,24,39,.45);z-index:120;display:flex;align-items:center;justify-content:center;padding:16px;}
+.ksaModal .card{background:#fff;border-radius:20px;width:100%;max-width:760px;max-height:92vh;overflow:auto;box-shadow:0 24px 60px rgba(17,24,39,.25);padding:22px 24px;}
+.ksaModal .card.wide{max-width:1100px;}
+.ksaModal h3{margin:0;font-size:19px;font-weight:900;color:#111827;}
+.ksaModal .sub{font-size:13px;color:var(--mes-sub);margin:4px 0 14px;}
+.ksaModal .grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;}
+.ksaModal .acts{display:flex;justify-content:flex-end;gap:8px;margin-top:16px;}
+.ksaModal .seg2{display:inline-flex;gap:4px;padding:4px;background:#eef1f6;border-radius:12px;}
+.ksaModal .seg2 button{border:0;background:transparent;border-radius:9px;padding:8px 14px;font-weight:800;color:var(--mes-sub);cursor:pointer;font-size:13.5px;}
+.ksaModal .seg2 button.on{background:#fff;color:var(--mes-blue);box-shadow:0 1px 3px rgba(16,24,40,.1);}
+.ksaModal .x{border:0;background:#f3f5f9;border-radius:10px;width:34px;height:34px;font-size:16px;cursor:pointer;color:var(--mes-sub);}
+.lwTable{width:100%;border-collapse:collapse;font-size:13.5px;margin-top:12px;}
+.lwTable th{background:#f8fafc;color:var(--mes-sub);font-size:12px;font-weight:800;text-align:left;padding:10px 12px;border-bottom:1px solid var(--mes-line);}
+.lwTable td{padding:10px 12px;border-bottom:1px solid var(--mes-line2);vertical-align:middle;}
+.lwTable input{min-height:38px!important;padding:6px 10px!important;font-family:var(--mono);font-weight:800;}
+.lwTable td.rng{font-weight:800;color:var(--mes-blue-t);white-space:nowrap;}
+.lwWarn{margin-top:10px;padding:10px 12px;border-radius:12px;background:var(--mes-amber-l);color:var(--mes-amber);font-size:12.5px;font-weight:700;}
+.lwWarn.err{background:var(--mes-red-l);color:var(--mes-red);}
+.auTable{width:100%;border-collapse:collapse;font-size:13px;}
+.auTable th{position:sticky;top:0;background:#f8fafc;color:var(--mes-sub);font-size:12px;font-weight:800;text-align:left;padding:10px 12px;border-bottom:1px solid var(--mes-line);}
+.auTable td{padding:10px 12px;border-bottom:1px solid var(--mes-line2);vertical-align:top;}
+.auTable .ch{font-size:12px;color:#374151;line-height:1.6;}
+.auTable .ch s{color:var(--mes-mute);} .auTable .ch b{color:#111827;}
+.auAct{display:inline-block;padding:3px 9px;border-radius:999px;font-size:11.5px;font-weight:800;white-space:nowrap;}
+.auAct.c{background:var(--mes-green-l);color:var(--mes-green);} .auAct.u{background:var(--mes-blue-l);color:var(--mes-blue);} .auAct.d{background:var(--mes-red-l);color:var(--mes-red);} .auAct.p{background:#f1e9fe;color:#6d28d9;}
+.auReason{display:block;margin-top:4px;font-size:12px;color:var(--mes-amber);font-weight:700;}
+.auWrap{max-height:62vh;overflow:auto;border:1px solid var(--mes-line);border-radius:14px;}
+</style>
+<script>
+/* ===================== v4.23 ===================== */
+/* ---------- 1. 규칙 추가/수정 즉시 반영 ---------- */
+function rulesChangedRefresh(){
+  try{ refreshLabelMasterLotRuleOptions(); }catch(e){}
+  try{ refreshLabelMasterExtraOptions(); }catch(e){}
+  try{ renderLabelMasterList(); }catch(e){}
+  try{ renderLabelTypePickers(); }catch(e){}
+  try{ refreshActiveOrderPanel(); }catch(e){}
+  try{ if(activeOrderId!=null) autoPreviewOrder(); }catch(e){}
+  try{ renderPlanBoard(); }catch(e){}
+}
+// 라벨 마스터를 열 때마다 다른 기기에서 추가한 LOT/EXP/제조일자/변수 규칙까지 다시 불러와 선택지에 넣는다.
+async function reloadRulesForLabelMaster(){
+  try{ await loadLotRules(); }catch(e){}
+  try{ await loadExpRules(); }catch(e){}
+  try{ await loadMfgRules(); }catch(e){}
+  try{ await loadCustomVars(); }catch(e){}
+  rulesChangedRefresh();
+}
+document.getElementById('tabEditor')?.addEventListener('click',()=>{ if(isAdmin) reloadRulesForLabelMaster(); });
+
+/* ---------- 2. 변경 이력 (작업지시 생성·수정·삭제 자동 기록) ---------- */
+const AUDIT_KEY='ksa-audit-v1', AUDIT_MAX=6000, AUDIT_DAYS=400;
+const AUDIT_FIELDS={date:'생산일',shift:'근무조',machine:'설비',productCode:'품목코드',batchCount:'제품순번',batchSeq:'배치순번',batchDrums:'드럼 수',batchWeight:'드럼당 kg',customLot:'직접 지정 LOT',manualLotInput:'LOT 직접입력',lotSeq:'LOT 순번',status:'상태',labelCode:'라벨',memo:'메모'};
+const AUDIT_STATUS={pending:'대기',in_progress:'진행 중',done:'완료'};
+let AUDIT_SNAP=null;
+function auditKeyFields(o){ const r={}; Object.keys(AUDIT_FIELDS).forEach(k=>{ const v=o[k]; r[k]=(v==null?'':String(v)); }); try{ r.__lot=String(computeLotInfo(o,1).lot||''); }catch(e){ r.__lot=''; } return r; }
+function auditSnapshot(){ const m=new Map(); (workOrders||[]).forEach(o=>m.set(String(o.id),{f:auditKeyFields(o),o})); return m; }
+function auditWho(){ const w=String(document.getElementById('workerName')?.value||'').trim(); return (w||'(이름 없음)')+(isAdmin?' · 관리자':' · 작업자'); }
+function auditPname(o){ try{ const p=resolveOrderProduct(o); return (p&&(p.shortName||p.name))||o.productName||o.productCode||''; }catch(e){ return o.productName||''; } }
+function auditFmt(k,v){ if(k==='status') return AUDIT_STATUS[v]||v; return v; }
+function auditIsPrinted(code,lot){
+  if(!lot) return false;
+  return (log||[]).some(e=>String(e.code||'')===String(code||'')&&((Array.isArray(e.lots)&&e.lots.includes(lot))||e.lot===lot||e.lotFirst===lot));
+}
+function auditDiff(before,after){
+  const out=[], now=new Date().toISOString(), who=auditWho(), src=window.KSA_AUDIT_SOURCE||'', reason=window.KSA_AUDIT_REASON||'';
+  const mk=(type,o,ch,lot)=>({id:'A'+Date.now().toString(36)+Math.random().toString(36).slice(2,7),t:now,who,type,src,reason,orderId:String(o.id),code:String(o.productCode||''),pname:auditPname(o),date:String(o.date||''),machine:String(o.machine||''),lot,changes:ch});
+  after.forEach((a,id)=>{
+    const b=before.get(id);
+    if(!b){ out.push(mk('생성',a.o,[],a.f.__lot)); return; }
+    const ch=[]; Object.keys(AUDIT_FIELDS).forEach(k=>{ if(b.f[k]!==a.f[k]) ch.push([AUDIT_FIELDS[k],auditFmt(k,b.f[k]),auditFmt(k,a.f[k])]); });
+    if(b.f.__lot!==a.f.__lot) ch.unshift(['LOT',b.f.__lot,a.f.__lot]);
+    if(ch.length) out.push(mk('수정',a.o,ch,a.f.__lot));
+  });
+  before.forEach((b,id)=>{ if(!after.has(id)) out.push(mk('삭제',b.o,[],b.f.__lot)); });
+  return out;
+}
+async function auditAppend(entries){
+  if(!entries.length) return;
+  let cur=[]; try{ const raw=await storeGet(AUDIT_KEY); const v=raw?JSON.parse(raw):[]; if(Array.isArray(v)) cur=v; }catch(e){}
+  const ids=new Set(cur.map(x=>x.id)); entries.forEach(e=>{ if(!ids.has(e.id)) cur.unshift(e); });
+  const lim=Date.now()-AUDIT_DAYS*864e5; cur=cur.filter(x=>Date.parse(x.t)>=lim).slice(0,AUDIT_MAX);
+  try{ await storeSet(AUDIT_KEY,JSON.stringify(cur)); }catch(e){ console.warn('audit save failed',e); }
+}
+// 묶음 LOT: 드럼번호 시작값은 묶음 안 배치 순서대로 앞 배치 드럼 수를 이어 붙인다(드럼 수를 고쳐도 자동 재계산).
+function bundleRenumber(){
+  const g=new Map(); (workOrders||[]).forEach(o=>{ if(o&&o.bundleId){ if(!g.has(o.bundleId)) g.set(o.bundleId,[]); g.get(o.bundleId).push(o); } });
+  g.forEach(list=>{ list.sort((a,b)=>(Number(a.drumFrom)||0)-(Number(b.drumFrom)||0)||(Number(a.batchSeq)||0)-(Number(b.batchSeq)||0)); let acc=0; list.forEach(o=>{ const d=Math.max(1,Math.round(Number(o.batchDrums)||1)); o.drumFrom=acc+1; o.drumTo=acc+d; acc+=d; }); });
+}
+(function wrapLotDrumOffset(){
+  const _off=lotDrumOffset;
+  lotDrumOffset=function(o){ if(o&&o.bundleId&&Number(o.drumFrom)>0) return Number(o.drumFrom)-1; return _off.apply(this,arguments); };
+})();
+(function wrapWorkOrderPersistence(){
+  const _save=saveWorkOrders, _load=loadWorkOrders;
+  saveWorkOrders=async function(){
+    try{ bundleRenumber(); }catch(e){}
+    const before=AUDIT_SNAP||new Map(), after=auditSnapshot();
+    await _save.apply(this,arguments);           // 저장이 실패하면 이력도 남기지 않는다
+    const entries=AUDIT_SNAP?auditDiff(before,after):[];
+    AUDIT_SNAP=after; window.KSA_AUDIT_REASON=''; window.KSA_AUDIT_SOURCE='';
+    auditAppend(entries).catch(e=>console.warn(e));
+  };
+  loadWorkOrders=async function(){ const r=await _load.apply(this,arguments); AUDIT_SNAP=auditSnapshot(); return r; };
+  if((workOrders||[]).length) AUDIT_SNAP=auditSnapshot();
+})();
+async function openAuditModal(opts={}){
+  document.getElementById('ksaAuditModal')?.remove();
+  let rows=[]; try{ const raw=await storeGet(AUDIT_KEY); const v=raw?JSON.parse(raw):[]; if(Array.isArray(v)) rows=v; }catch(e){}
+  const order=opts.orderId!=null?(workOrders||[]).find(o=>String(o.id)===String(opts.orderId)):null;
+  let curLot=''; if(order){ try{ curLot=String(computeLotInfo(order,1).lot||''); }catch(e){} }
+  // 출력 이력도 같은 타임라인에 표시
+  const prints=(log||[]).map(e=>({id:'P'+(e.id||e.time),t:e.ts||e.time,who:e.worker||'',type:'출력',src:e.labelName||'',code:e.code||'',pname:e.product||'',lot:e.lot||'',changes:[],count:e.count||1,lots:e.lots||[e.lot]}));
+  const m=document.createElement('div'); m.id='ksaAuditModal'; m.className='ksaModal';
+  m.innerHTML=`<div class="card wide"><div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;"><div><h3>변경 이력</h3><div class="sub">${order?`작업지시: <b>${pbEsc(auditPname(order))}</b> · ${pbEsc(order.date)} ${pbEsc(order.machine||'')} · LOT ${pbEsc(curLot)}`:'작업지시 생성·수정·삭제와 라벨 출력 기록 (최근 400일)'}</div></div><button class="x" data-close>✕</button></div>
+    <div class="mesFilters" style="margin-bottom:10px;"><div class="grow"><label>검색</label><input type="text" class="field" id="auQ" placeholder="품목코드 · 제품명 · LOT · 작업자" value="${pbEsc(opts.q||'')}"></div><div><label>종류</label><select id="auType"><option value="">전체</option><option>생성</option><option>수정</option><option>삭제</option><option>출력</option></select></div><div><label>기간</label><select id="auDays"><option value="7">최근 7일</option><option value="30" selected>최근 30일</option><option value="400">전체</option></select></div></div>
+    <div class="auWrap"><table class="auTable"><thead><tr><th style="width:140px;">일시</th><th style="width:70px;">종류</th><th>작업지시</th><th>변경 내용</th><th style="width:150px;">작업자</th></tr></thead><tbody id="auBody"></tbody></table></div></div>`;
+  document.body.appendChild(m);
+  const draw=()=>{
+    const q=String(m.querySelector('#auQ').value||'').trim().toLowerCase(), ty=m.querySelector('#auType').value, days=+m.querySelector('#auDays').value, lim=Date.now()-days*864e5;
+    let list=[...rows,...prints].filter(x=>{ const t=Date.parse(x.t); return !isNaN(t)?t>=lim:true; });
+    if(order) list=list.filter(x=>x.orderId===String(order.id)||(x.type==='출력'&&x.code===String(order.productCode||'')&&curLot&&(x.lots||[]).includes(curLot)));
+    if(ty) list=list.filter(x=>x.type===ty);
+    if(q) list=list.filter(x=>[x.code,x.pname,x.lot,x.who,x.reason,...(x.changes||[]).flat()].some(v=>String(v||'').toLowerCase().includes(q)));
+    list.sort((a,b)=>String(b.t).localeCompare(String(a.t)));
+    const cls={생성:'c',수정:'u',삭제:'d',출력:'p'};
+    m.querySelector('#auBody').innerHTML=list.length?list.slice(0,500).map(x=>{
+      const d=new Date(x.t), ts=isNaN(d)?pbEsc(x.t):`${d.getFullYear()}-${pad2(d.getMonth()+1)}-${pad2(d.getDate())} ${pad2(d.getHours())}:${pad2(d.getMinutes())}`;
+      const ch=x.type==='출력'?`${pbEsc(x.src)} · ${x.count}장`:(x.changes||[]).map(c=>`${pbEsc(c[0])}: <s>${pbEsc(c[1]||'없음')}</s> → <b>${pbEsc(c[2]||'없음')}</b>`).join('<br>')||(x.type==='생성'?'신규 등록':x.type==='삭제'?'삭제됨':'');
+      return `<tr><td>${ts}</td><td><span class="auAct ${cls[x.type]||'u'}">${pbEsc(x.type)}</span></td><td><b>${pbEsc(x.pname||'')}</b><div class="pbCode" style="margin-top:2px;">${pbEsc(x.code||'')}${x.date?` · ${pbEsc(x.date)}`:''}${x.machine?` ${pbEsc(x.machine)}`:''}${x.lot?` · LOT ${pbEsc(x.lot)}`:''}</div></td><td class="ch">${ch}${x.src&&x.type!=='출력'?`<div class="pbCode">${pbEsc(x.src)}</div>`:''}${x.reason?`<span class="auReason">사유: ${pbEsc(x.reason)}</span>`:''}</td><td>${pbEsc(x.who||'')}</td></tr>`;
+    }).join(''):'<tr><td colspan="5"><div class="empty">기록이 없습니다.</div></td></tr>';
+  };
+  m.addEventListener('click',e=>{ if(e.target===m||e.target.closest('[data-close]')) m.remove(); });
+  m.querySelector('#auQ').addEventListener('input',draw); m.querySelector('#auType').addEventListener('change',draw); m.querySelector('#auDays').addEventListener('change',draw);
+  if(order) m.querySelector('#auDays').value='400';
+  draw();
+}
+document.getElementById('pbAuditBtn')?.addEventListener('click',()=>openAuditModal());
+document.getElementById('orderList')?.addEventListener('click',e=>{ const b=e.target.closest&&e.target.closest('[data-audit]'); if(!b) return; e.stopPropagation(); openAuditModal({orderId:b.dataset.audit}); },true);
+
+/* ---------- 3. 라벨 작업지시: 배치별 드럼 수 · LOT 묶음/분리 · LOT 지정 ---------- */
+// "3드럼" → [3], "5/3드럼" → [5,3]
+function parseDrumNote(note,batches){
+  const m=String(note||'').match(/(\d+(?:\s*[\/,]\s*\d+)*)\s*(드럼|drum|DR|통|EA|ea)/i);
+  if(!m) return null;
+  const nums=m[1].split(/[\/,]/).map(x=>Math.round(Number(x.trim()))).filter(x=>x>0);
+  if(!nums.length) return null;
+  if(nums.length===1&&batches>1) return Array(batches).fill(nums[0]);
+  return nums;
+}
+async function openLabelWorkModal(planId){
+  if(!isAdmin){ flash('관리자 모드에서 라벨 작업지시를 만들 수 있습니다',true); return; }
+  await plPlanLoad();
+  const it=PL_PLAN.find(x=>String(x.id)===String(planId)); if(!it) return;
+  const mt=plPlanMatch(it); if(!mt){ flash('제품마스터에서 제품을 찾지 못했습니다',true); return; }
+  const p=mt.product, pIdx=mt.index, rem=Math.max(0,it.batches-(it.moved||0));
+  if(!rem){ flash('남은 배치가 없습니다',true); return; }
+  const variants=availableVariants(p), variant=variants[0]||'';
+  let types=[]; try{ types=availableLabelTypes(p).filter(t=>t.enabled); }catch(e){}
+  const defLabel=normalizeSelectedLabelType(p,'',variant);
+  const fromNote=(it.drums&&it.drums.length)?it.drums:parseDrumNote(it.note,rem);
+  const defDrums=Math.max(1,Math.round(Number(p.drums)||1));
+  const st={n:rem,shift:it.shift||'주간',drums:(fromNote||Array(rem).fill(defDrums)).slice(0,rem),bundle:false,label:defLabel,lots:{},src:fromNote?(it.drums&&it.drums.length?'MES 드럼 수':'현장알림'):'제품마스터 기본값'};
+  while(st.drums.length<st.n) st.drums.push(st.drums[st.drums.length-1]||defDrums);
+  document.getElementById('ksaLwModal')?.remove();
+  const m=document.createElement('div'); m.id='ksaLwModal'; m.className='ksaModal';
+  m.innerHTML=`<div class="card"><div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;"><div><h3>라벨 작업지시</h3><div class="sub"><b>${pbEsc(p.shortName||p.name||it.product)}</b> · ${pbEsc(p.code||'')} · ${pbEsc(it.date)} ${pbEsc(it.machine||'')} · 남은 배치 ${rem} / ${it.batches}${it.size?` · 배치 크기 ${pbEsc(plFmt(it.size))}kg`:''}${it.note?` · 현장알림 “${pbEsc(it.note)}”`:''}</div></div><button class="x" data-close>✕</button></div>
+    <div class="grid3">
+      <div><label>근무조</label><select id="lwShift"><option>주간</option><option>야간</option></select></div>
+      <div><label>만들 배치 수</label><input type="number" id="lwN" min="1" max="${rem}" value="${st.n}"></div>
+      <div><label>라벨 종류</label><select id="lwLabel">${(types.length?types:[{key:defLabel,label:defLabel}]).map(t=>`<option value="${pbEsc(t.key)}">${pbEsc(t.label||t.code||t.key)}</option>`).join('')}</select></div>
+    </div>
+    <label>배치별 드럼 수 (라벨 장수) <span class="lblSub">· 예: 5/3 = 1배치 5장, 2배치 3장 · 기본값 출처: <b id="lwSrc"></b></span></label>
+    <input type="text" class="field" id="lwDrums" placeholder="5/3">
+    <label>LOT 방식</label>
+    <div class="seg2" id="lwMode"><button type="button" data-m="split" class="on">배치별 LOT</button><button type="button" data-m="bundle">하나로 묶기 (드럼번호 이어서)</button></div>
+    <div class="fieldHelp" id="lwModeHelp"></div>
+    <table class="lwTable"><thead><tr><th style="width:84px;">배치</th><th style="width:80px;">드럼 수</th><th>LOT (수정하면 직접 지정)</th><th style="width:150px;">드럼번호</th><th style="width:100px;text-align:right;">드럼당 kg</th></tr></thead><tbody id="lwBody"></tbody></table>
+    <div id="lwWarn"></div>
+    <div class="acts"><button type="button" class="mesBtn" data-close>취소</button><button type="button" class="mesBtn primary" id="lwOk">작업지시 만들기</button></div></div>`;
+  document.body.appendChild(m);
+  const $m=s=>m.querySelector(s);
+  $m('#lwShift').value=st.shift; $m('#lwLabel').value=st.label; $m('#lwDrums').value=st.drums.join('/'); $m('#lwSrc').textContent=st.src;
+  const seqBase=()=>pbNextSeq({date:it.date,machine:it.machine},p);
+  const ruleId=()=>labelEffectiveLotRule(p,st.label,variant)||getProductLotRuleId(p);
+  const draft=(i,ns)=>({date:it.date,shift:st.shift,machine:it.machine||'',batchCount:String(ns.pseq),batchSeq:ns.bseq+i,lotSeq:1,productIdx:pIdx,productMasterId:p.masterId||'',productCode:p.code||'',labelCode:st.label,variant,lotRuleId:ruleId(),manualLotInput:''});
+  const plan=()=>{
+    const ns=seqBase(), rows=[]; let drumAcc=0;
+    for(let i=0;i<st.n;i++){
+      const d=st.drums[i]||defDrums, o=draft(i,ns);
+      let auto=''; try{ const r=getLotRuleById(ruleId()); auto=renderLotPattern(String(r.pattern||'').replace(/\{DRUM(2?)\}/g,'{__D$1__}'),o,1,p).replace(/\{__D(2?)__\}/g,'{DRUM$1}'); }catch(e){}
+      const lot=st.bundle?(st.lots[0]||(i===0?auto:rows[0].lot)):(st.lots[i]||auto);
+      const from=st.bundle?drumAcc+1:1, to=st.bundle?drumAcc+d:d; drumAcc+=d;
+      rows.push({i,d,o,auto,lot,from,to,kg:it.size>0?Math.round(it.size/d*100)/100:((p.kg==null||p.kg==='')?null:Number(p.kg))});
+    }
+    return {ns,rows};
+  };
+  const draw=()=>{
+    const {ns,rows}=plan();
+    $m('#lwModeHelp').innerHTML=st.bundle?`${st.n}개 배치를 LOT 하나로 묶고 드럼번호를 1~${rows.reduce((a,r)=>a+r.d,0)}로 이어 붙입니다. 어느 드럼이 어느 배치인지는 작업지시에 그대로 남습니다.`:'배치마다 LOT를 따로 부여하고 드럼번호는 배치마다 1부터 시작합니다.';
+    $m('#lwBody').innerHTML=rows.map(r=>`<tr><td><b>${ns.pseq}-${pad2(ns.bseq+r.i)}</b><div class="pbCode">제품순번 · 배치순번</div></td><td><b>${r.d}</b>장</td><td><input type="text" class="field" data-lot="${r.i}" value="${pbEsc(r.lot)}" ${st.bundle&&r.i>0?'disabled':''} placeholder="${pbEsc(r.auto)}"></td><td class="rng">No.${r.from} ~ ${r.to}</td><td style="text-align:right;font-weight:800;">${r.kg==null?'수기':pbEsc(plFmt(r.kg))}</td></tr>`).join('');
+    const w=[], typed=String($m('#lwDrums').value||'').split(/[\/,\s]+/).filter(Boolean);
+    if(typed.length&&typed.length!==st.n&&!(typed.length===1)) w.push(`드럼 수가 ${typed.length}개 배치로 입력됐는데 만들 배치는 ${st.n}개입니다. 남는 배치는 마지막 값으로 채웁니다.`);
+    const exist=new Set((workOrders||[]).map(o=>{ try{ return String(o.productCode||'')+'\u0001'+computeLotInfo(o,1).lot; }catch(e){ return ''; } }));
+    const dup=[...new Set(rows.map(r=>r.lot).filter(l=>exist.has(String(p.code||'')+'\u0001'+l)))];
+    if(dup.length) w.push(`이미 있는 LOT와 같습니다: ${dup.join(', ')} — 드럼번호가 기존 작업지시 뒤로 이어집니다. 의도한 것이 아니면 LOT를 바꾸세요.`);
+    $m('#lwWarn').innerHTML=w.map(t=>`<div class="lwWarn">${pbEsc(t)}</div>`).join('');
+  };
+  const readDrums=()=>{ const v=String($m('#lwDrums').value||'').split(/[\/,\s]+/).map(x=>Math.round(Number(x))).filter(x=>x>0); const a=v.length===1?Array(st.n).fill(v[0]):v.slice(0,st.n); while(a.length<st.n) a.push(a[a.length-1]||defDrums); st.drums=a; };
+  m.addEventListener('click',async e=>{
+    if(e.target===m||e.target.closest('[data-close]')){ m.remove(); return; }
+    const mb=e.target.closest('[data-m]'); if(mb){ st.bundle=mb.dataset.m==='bundle'; st.lots={}; m.querySelectorAll('#lwMode [data-m]').forEach(b=>b.classList.toggle('on',b===mb)); draw(); return; }
+    if(e.target.id==='lwOk'){ e.target.disabled=true; try{ await makeOrders(); }finally{ e.target.disabled=false; } }
+  });
+  m.addEventListener('input',e=>{
+    const el=e.target;
+    if(el.id==='lwN'){ st.n=Math.min(rem,Math.max(1,Math.round(Number(el.value)||1))); readDrums(); draw(); }
+    else if(el.id==='lwDrums'){ readDrums(); draw(); }
+    else if(el.dataset&&el.dataset.lot!=null){ st.lots[+el.dataset.lot]=String(el.value||'').trim(); if(st.bundle){ const {rows}=plan(); m.querySelectorAll('[data-lot]').forEach((x,i)=>{ if(i>0) x.value=rows[i].lot; }); } }
+  });
+  m.addEventListener('change',e=>{ if(e.target.id==='lwShift'){ st.shift=e.target.value; draw(); } else if(e.target.id==='lwLabel'){ st.label=e.target.value; st.lots={}; draw(); } });
+  async function makeOrders(){
+    await plLoadDate(it.date);
+    if(plLocked(it.date,st.shift)){ flash(`${it.date} ${st.shift} 일지는 확정되어 작업지시를 추가할 수 없습니다`,true); return; }
+    const {ns,rows}=plan();
+    if(!confirm(`${it.date} ${it.machine||''} ${st.shift}\n${p.shortName||p.name} ${st.n}배치 · 총 ${rows.reduce((a,r)=>a+r.d,0)}장\nLOT: ${[...new Set(rows.map(r=>r.lot))].join(', ')}\n\n작업지시를 만들까요?`)) return;
+    const bundleId=st.bundle?'B'+Date.now().toString(36):'';
+    let uid=Date.now(); const made=[];
+    rows.forEach(r=>{
+      const ob={...r.o,id:uid++,batchDrums:r.d,batchWeight:r.kg,volume:(p.volume==null||p.volume==='')?null:Number(p.volume),includeBasic:true,status:'pending',
+        productProfileKey:p.importProfileKey||'',productName:p.shortName||p.name||p.scheduleName||it.product,memo:it.note||'',importSource:'plan',planId:it.id,extId:it.extId||'',
+        customLot:st.bundle?r.lot:((r.lot&&r.lot!==r.auto)?r.lot:''),bundleId,drumFrom:r.from,drumTo:r.to};
+      try{ plAssignLotSeq(ob,[...(workOrders||[]),...made]); }catch(e){}
+      made.push(ob);
+    });
+    window.KSA_AUDIT_SOURCE=`라벨 작업지시 (${st.bundle?'LOT 묶음':'배치별 LOT'}${it.extId?` · MES ${it.extId}`:''})`;
+    workOrders.push(...made);
+    try{ await saveWorkOrders(); }catch(e){ console.error(e); workOrders.splice(workOrders.length-made.length,made.length); flash('작업지시 저장에 실패했습니다',true); return; }
+    it.moved=(it.moved||0)+made.length; await plPlanSave();
+    m.remove(); flash(`작업지시 ${made.length}건을 만들었습니다`);
+    try{ renderOrderList(); }catch(e){}
+    await renderPlanBoard(); pbShowOrders(it.date,made[0].id);
+  }
+  readDrums(); draw();
+}
+document.getElementById('pbTbody')?.addEventListener('click',e=>{ const b=e.target.closest&&e.target.closest('[data-pblabel]'); if(!b) return; e.stopPropagation(); openLabelWorkModal(b.dataset.pblabel); },true);
+// 외부 프로그램(MES) 연동용: window.KSA_PLAN_ADD([{extId,date,machine,shift,code,product,batches,size,note,drums:[5,3]}])
+</script>
+
   <!-- 기존 설정들이 끝나는 위치 혹은 </body> 바로 위 -->
 </div> <!-- 또는 적절한 패널 닫기 태그 위 -->
 <script>
