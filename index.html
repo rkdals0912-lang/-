@@ -599,7 +599,7 @@ table.plTable td.pin input[readonly]{background:#f3f6fa;border-color:#d3dbe6;col
 table.plTable td.pin input:focus{outline:2px solid var(--amber);outline-offset:-2px;background:#fffaf0;}
 .plDup{display:block;margin-top:3px;background:#fdecea;color:#c0392b;border:1px solid #d9534f;border-radius:6px;font-size:10.5px;font-weight:800;padding:1px 3px;}
 .plDupBar{margin:0 0 12px;padding:10px 12px;border-radius:10px;background:#fdecea;border:1.5px solid #d9534f;color:#c0392b;font-weight:800;font-size:13px;word-break:break-all;}
-.plSum{width:100%;max-width:760px;border-collapse:collapse;margin:6px 0 20px;font-size:13px;}
+.plSum{width:100%;max-width:900px;border-collapse:collapse;margin:6px 0 20px;font-size:13px;}
 .plSum caption{text-align:left;font-weight:800;color:var(--navy);padding:4px 0 6px;font-size:13.5px;}
 .plSum th,.plSum td{border:1px solid #8a94a3;padding:6px 8px;text-align:center;}
 .plChip{display:block;margin-top:3px;font-size:10.5px;line-height:1.35;color:#2c4e75;font-weight:600;} .plChip .plAl{display:inline-block;margin-top:2px;background:#eef6ee;border-radius:5px;padding:1px 5px;color:#1b5e20;font-weight:700;} td.it.pcode{cursor:pointer;text-decoration:underline dotted #2c4e75;} td.it.pcode:hover{background:#eef4fb;}
@@ -867,6 +867,23 @@ body.view-pallet #palletView{display:block;}
 .plPackBtn{display:block;width:100%;margin-top:5px;border:1.5px solid var(--mes-blue);background:#fff;color:var(--mes-blue);border-radius:8px;padding:5px 4px;font-size:12px;font-weight:800;cursor:pointer;}
 .plPackBtn:disabled{opacity:.45;cursor:not-allowed;}
 #palDock{position:sticky;bottom:10px;z-index:30;margin-top:14px;}
+/* v4.31: 파레트 관리 탭 미사용 → 프레스일지 요약 기간에서 담기 */
+#tabPallet,#homeView [data-go="pallet"]{display:none!important;}
+.plSum th.palc{background:#1f6f43;} .plSum td.palc{background:#fff;min-width:112px;font-size:12px;}
+.plSum td.palc .psQ{font-weight:800;color:var(--mes-ink,#111);} .plSum td.palc .psQ.full{color:#15803d;}
+.plSum td.palc .psBtn{margin-top:4px;border:1.5px solid var(--mes-blue);background:#fff;color:var(--mes-blue);border-radius:8px;padding:4px 8px;font-weight:800;cursor:pointer;font-size:12px;}
+.plSum td.palc .psBtn.on{background:var(--mes-blue);color:#fff;} .plSum td.palc .psNo{color:#9ca3af;font-size:11px;} .plSum td.palc .psDone{color:#15803d;font-weight:800;}
+#plSumPal{max-width:1100px;margin:4px 0 24px;}
+#palDock.inSum{position:static;border:1.5px solid var(--mes-line,#e5e7eb);border-radius:16px;background:#fbfcfe;padding:12px 14px;}
+#palDock .psHead{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:14px;} #palDock .psHead>span:not(.stPill){color:var(--mes-sub,#6b7280);font-size:12.5px;}
+#palDock .psHead button{margin-left:auto;border:0;background:#374151;color:#fff;border-radius:10px;padding:8px 12px;font-weight:800;cursor:pointer;}
+#palDock .psEmpty{margin-top:8px;padding:12px;border:1.5px dashed #cbd5e1;border-radius:12px;color:#6b7280;font-size:13px;text-align:center;}
+#palDock .psSub{margin:14px 0 6px;font-weight:800;font-size:13.5px;}
+#palDock .dkItems{flex-basis:100%;display:flex;flex-wrap:wrap;gap:6px;} #palDock .dkItems span{background:#1f2937;border-radius:8px;padding:4px 8px;font-size:12.5px;color:#e5e7eb;}
+#palDock .dkItems button{margin-left:6px;padding:0 4px;background:none;color:#fca5a5;border:0;cursor:pointer;font-weight:800;}
+#palDock table.palDone{width:100%;border-collapse:collapse;font-size:13px;background:#fff;} #palDock table.palDone th,#palDock table.palDone td{border:1px solid #e5e7eb;padding:6px 8px;text-align:center;} #palDock table.palDone th{background:#f3f4f6;}
+#palDock table.palDone td.lt{text-align:left;font-family:var(--mono);font-size:12px;} #palDock table.palDone td.ac{white-space:nowrap;}
+#palDock table.palDone button{border:0;background:var(--mes-blue);color:#fff;border-radius:8px;padding:5px 9px;font-weight:800;cursor:pointer;margin-left:4px;} #palDock table.palDone button.g{background:#6b7280;} #palDock table.palDone button.r{background:#dc2626;}
 #palDock .dk{display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:#111827;color:#fff;border-radius:16px;padding:12px 16px;box-shadow:0 10px 30px rgba(17,24,39,.25);margin-top:6px;}
 #palDock .dk b{font-family:var(--mono);font-size:15px;} #palDock .dk span{font-size:13.5px;color:#d1d5db;}
 #palDock .dk button{margin-left:auto;border:0;background:var(--mes-blue);color:#fff;border-radius:11px;padding:10px 14px;font-weight:800;cursor:pointer;}
@@ -896,7 +913,7 @@ body.workspace-open.admin-mode.master-on #masterSubNav{display:flex;}
 <body class="worker-mode">
 
 <header>
-  <div><h1>LABEL PRINT SYSTEM <span class="tag" style="margin-left:8px;">생산계획 기반 출력 · LOT 규칙 · 변경 이력 · 파레트 · v4.30</span></h1></div>
+  <div><h1>LABEL PRINT SYSTEM <span class="tag" style="margin-left:8px;">생산계획 기반 출력 · LOT 규칙 · 변경 이력 · 파레트 · v4.31</span></h1></div>
   <div class="meta">
     <span>작업자</span><input type="text" id="workerName" placeholder="이름 입력">
     <span id="clock"></span>
@@ -9770,7 +9787,7 @@ async function plSumExportPdf(){
   const stamp=`${now.getFullYear()}-${pad(now.getMonth()+1)}-${pad(now.getDate())} ${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())}`;
   const W=1000, host=document.createElement('div');
   host.style.cssText=`position:fixed;left:-12000px;top:0;width:${W}px;background:#fff;color:#111;`;
-  const clone=tbl.cloneNode(true); clone.querySelector('caption')?.remove(); clone.style.cssText='width:100%;max-width:none;margin:0;font-size:15px;border-collapse:collapse;';
+  const clone=tbl.cloneNode(true); clone.querySelector('caption')?.remove(); clone.querySelectorAll('.palc').forEach(x=>x.remove()); clone.style.cssText='width:100%;max-width:none;margin:0;font-size:15px;border-collapse:collapse;';
   clone.querySelectorAll('td,th').forEach(c=>{ c.style.padding='7px 8px'; });
   host.appendChild(clone); document.body.appendChild(host);
   try{
@@ -9869,7 +9886,7 @@ function plSummaryHtml(recs,label){
     if(!g){ g={k:gk,d:it.d,s:it.s,night:it.s==='야간',title:`${it.d||'날짜미상'} ${it.s||'주간'}`,map:new Map(),rows:[],b:0,dr:0}; gm.set(gk,g); }
     const mk=(it.mn??99)+'|'+it.code; let e=g.map.get(mk);
     if(!e){ const pi=plProdInfo(it); e={mn:it.mn??99,mc:it.mc||'미지정',code:it.code,short:pi.short||'-',color:pi.color||'-',name:[pi.short&&pi.short!=='-'?pi.short:'',pi.color&&pi.color!=='-'?pi.color:''].filter(Boolean).join(' ')||'-',b:0,dr:0}; g.map.set(mk,e); }
-    e.dr+=Number(it.n)||0; e.b+=plBatchCount(it); if(plBatchCount(it)>0) (e.lots=e.lots||new Set()).add(String(it.lot));   // LOT수: 이어서 작업 구간은 세지 않음      // 같은 설비·품목은 배치수 합산 (이어서 작업 구간은 0)
+    (e.keys=e.keys||new Set()).add(plKey(it.d,it.s,it.code,it.lot)); e.dr+=Number(it.n)||0; e.b+=plBatchCount(it); if(plBatchCount(it)>0) (e.lots=e.lots||new Set()).add(String(it.lot));   // LOT수: 이어서 작업 구간은 세지 않음      // 같은 설비·품목은 배치수 합산 (이어서 작업 구간은 0)
   });
   const groups=[...gm.values()].sort((x,y)=>x.k<y.k?-1:x.k>y.k?1:0);
   groups.forEach(g=>{ const cc=(x,y)=>x.code<y.code?-1:x.code>y.code?1:0; g.rows=[...g.map.values()].sort(R.sort==='item'?((x,y)=>cc(x,y)||(x.mn-y.mn)):((x,y)=>(x.mn-y.mn)||cc(x,y))); g.b=g.rows.reduce((a,e)=>a+e.b,0); g.dr=g.rows.reduce((a,e)=>a+e.dr,0); });
@@ -9882,22 +9899,23 @@ function plSummaryHtml(recs,label){
   const lotN=e=>e.lots?e.lots.size:0, totL=groups.reduce((a,g)=>a+g.rows.reduce((b,e)=>b+lotN(e),0),0); window.PL_SUM_LAST={lab,days,dayLabel,tot,totD,totL,ratio,file:`프레스일지_요약_${R.on?`${R.from}${R.fs}~${R.to}${R.ts}`:[plDate,plEffShift()||'주야전체'].join('_')}${plMachine&&plMachine!=='__none'?'_'+plMachine:''}.xlsx`};
   const v=(x,d)=>escapeHtml(x||d||''), sel=(id,val)=>`<select id="${id}"><option value="주간"${val==='야간'?'':' selected'}>주간</option><option value="야간"${val==='야간'?' selected':''}>야간</option></select>`;
   const ctl=`<div class="plSumCtl" id="plSumCtl"><b>▣ 요약 기간</b><span><input type="date" id="plSumFrom" value="${v(R.from,plDate)}"> ${sel('plSumFs',R.fs)}</span><span>~</span><span><input type="date" id="plSumTo" value="${v(R.to,plDate)}"> ${sel('plSumTs',R.ts)}</span><button type="button" class="btn btn-primary auto" id="plSumGo">조회</button>${R.on?'<button type="button" class="btn btn-ghost auto" id="plSumReset">현재 화면 기준</button>':''}<span style="margin-left:auto;">정렬 <select id="plSumSort"><option value="mc"${R.sort==='item'?'':' selected'}>설비(호기)순</option><option value="item"${R.sort==='item'?' selected':''}>품목별 · 호기순</option></select></span><button type="button" class="btn btn-ok auto" id="plSumXlsx" title="지금 보이는 요약 표를 엑셀로 저장">📥 엑셀 다운로드</button><button type="button" class="btn btn-ok auto" id="plSumPdf" title="다른 부서 공유용 PDF (생성 일시 표시)">📄 PDF 다운로드</button></div>`;
-  if(!groups.length) return ctl+'<div class="empty">해당 기간에 작업지시가 없습니다.</div>';
-  if(!groups.length) return ctl+'<div class="empty">해당 기간에 작업지시가 없습니다.</div>';
-  const th='<tr><th>일자</th><th>요일</th><th>호기</th><th>품목코드</th><th>품목명</th><th>배치수</th><th>LOT수</th><th>드럼수</th><th>배치당 드럼</th></tr>';
+  window.PL_SUM_KEYS=[];
+  const palBox='<div id="plSumPal" class="plSumPal"></div>';
+  if(!groups.length) return ctl+'<div class="empty">해당 기간에 작업지시가 없습니다.</div>'+palBox;
+  const th='<tr><th>일자</th><th>요일</th><th>호기</th><th>품목코드</th><th>품목명</th><th>배치수</th><th>LOT수</th><th>드럼수</th><th>배치당 드럼</th><th class="palc">파레트</th></tr>';
   const body=days.map(day=>{
     const n=day.shifts.reduce((a,sh,i)=>a+sh.rows.length+(i<day.shifts.length-1?1:0),0); let first=true, out='';
     day.shifts.forEach((sh,si)=>{
       sh.rows.forEach(e=>{
         const head=first?`<td rowspan="${n}" class="dcell" style="background:#fff;vertical-align:middle;">${escapeHtml(plMD(day.d))}</td><td rowspan="${n}" class="dcell" style="background:#fff;vertical-align:middle;">${escapeHtml(plWeekday(day.d))}</td>`:''; first=false;
         const bg=`style="background:${plMcColor(e.mn,sh.night)}"`;   // 줄 배경을 tr이 아니라 각 칸에 지정 (PDF/이미지 변환 시 일자 칸이 물드는 문제 방지)
-        out+=`<tr>${head}<td ${bg}><b>${escapeHtml(e.mc)}</b></td><td ${bg}><b>${escapeHtml(e.code)}</b></td><td class="nm" ${bg}>${escapeHtml(e.name)}</td><td ${bg}><b>${e.b}</b></td><td ${bg}>${lotN(e)}</td><td ${bg}>${e.dr}</td><td ${bg}>${ratio(e.dr,e.b)}</td></tr>`;
+        out+=`<tr>${head}<td ${bg}><b>${escapeHtml(e.mc)}</b></td><td ${bg}><b>${escapeHtml(e.code)}</b></td><td class="nm" ${bg}>${escapeHtml(e.name)}</td><td ${bg}><b>${e.b}</b></td><td ${bg}>${lotN(e)}</td><td ${bg}>${e.dr}</td><td ${bg}>${ratio(e.dr,e.b)}</td><td class="palc" data-sumi="${window.PL_SUM_KEYS.push([...(e.keys||[])])-1}"></td></tr>`;
       });
-      if(si<day.shifts.length-1) out+=`<tr class="dv"><td colspan="7">${escapeHtml(day.label)}</td></tr>`;
+      if(si<day.shifts.length-1) out+=`<tr class="dv"><td colspan="8">${escapeHtml(day.label)}</td></tr>`;
     });
     return out;
   }).join('');
-  return ctl+`<table class="plSum"><caption>${escapeHtml(lab)}</caption>${th}${body}<tr class="tot"><td colspan="5">총합계 (${escapeHtml(dayLabel)})</td><td>${tot}</td><td>${totL}</td><td>${totD}</td><td>${ratio(totD,tot)}</td></tr></table>`;
+  return ctl+`<table class="plSum"><caption>${escapeHtml(lab)}</caption>${th}${body}<tr class="tot"><td colspan="5">총합계 (${escapeHtml(dayLabel)})</td><td>${tot}</td><td>${totL}</td><td>${totD}</td><td>${ratio(totD,tot)}</td><td class="palc" id="plSumPalTot"></td></tr></table>`+palBox;
 }
 $('plBody')?.addEventListener('click',async e=>{
   const t=e.target.closest&&e.target.closest('#plSumGo,#plSumReset,#plSumXlsx,#plSumPdf'); if(!t) return;
@@ -10958,11 +10976,43 @@ async function palDecoratePressLog(){
     const inCart=PAL_CART.find(c=>c.key===key);
     sm.insertAdjacentHTML('beforeend',`<span class="plPack${left===0?' full':''}">담김 ${pk.pails} / ${info.total}${info.unit}${left?` · 남음 ${left}`:''}${pk.ids.length?`<br>${pk.ids.map(palEsc).join(', ')}`:''}</span>${left>0?`<button type="button" class="plPackBtn${inCart?' on':''}" data-palcart="${palEsc(key)}">${inCart?`🛒 ${inCart.qty}${info.unit} 담김`:'🛒 장바구니'}</button>`:''}`);
   });
+  palDecorateSummary();
   palRenderDock();
 }
+// 요약 표: 줄(같은 날·근무조·설비·품목)마다 담김/남음 + [🛒 담기]
+function palSumStat(keys){
+  let total=0,packed=0,unit='',noW=0;
+  (keys||[]).forEach(k=>{ const {info,pk}=palLeft(k); if(!info){ noW++; return; } total+=info.total; packed+=Math.min(info.total,pk.pails); unit=unit||info.unit; });
+  return {total,packed,left:total-packed,unit:unit||'',noW,n:(keys||[]).length};
+}
+function palDecorateSummary(){
+  const K=window.PL_SUM_KEYS||[]; let T=0,P=0,u='';
+  document.querySelectorAll('table.plSum td.palc[data-sumi]').forEach(td=>{
+    const keys=K[+td.dataset.sumi]||[], st=palSumStat(keys); T+=st.total; P+=st.packed; u=u||st.unit;
+    const inCart=keys.filter(k=>PAL_CART.some(c=>c.key===k)).length;
+    if(!st.total){ td.innerHTML='<span class="psNo">무게 미입력</span>'; return; }
+    td.innerHTML=`<div class="psQ${st.left?'':' full'}">${st.packed} / ${st.total}${palEsc(st.unit)}</div>`+(st.left?`<button type="button" class="psBtn${inCart?' on':''}" data-palsumadd="${td.dataset.sumi}">${inCart?'🛒 담김':`🛒 담기 ${st.left}`}</button>`:'<span class="psDone">완료</span>')+(st.noW?`<div class="psNo">${st.noW}개 LOT 무게 미입력</div>`:'');
+  });
+  const tt=document.getElementById('plSumPalTot'); if(tt) tt.textContent=T?`${P} / ${T}${u}`:'';
+}
+function palCartAddMany(keys){
+  const first=PAL_CART.map(c=>palRowInfo(c.key)).find(Boolean);
+  let added=0,qty=0,unit='',skipW=0;
+  for(const key of keys){
+    const {info,left}=palLeft(key); if(!info){ skipW++; continue; } if(!left) continue;
+    if(first&&first.code!==info.code){ flash(`파레트에는 같은 제품만 담습니다. 장바구니에 ${first.product}이(가) 있습니다 — 먼저 담기 완료 또는 비우기`,true); return; }
+    const ex=PAL_CART.find(c=>c.key===key); if(ex) ex.qty=left; else PAL_CART.push({key,qty:left});
+    added++; qty+=left; unit=info.unit;
+  }
+  if(!added){ flash(skipW?'무게가 입력된 LOT가 없습니다 (페일은 ⚖ 계산, 드럼·박스는 칸에 무게 입력)':'모두 담았습니다',true); return; }
+  palCartSave(); palDecoratePressLog(); flash(`${added}개 LOT · ${qty}${unit} 장바구니에 담음${skipW?` (무게 미입력 ${skipW}개 제외)`:''} — 아래 파레트 담기에서 수량 조정`);
+  document.getElementById('plSumPal')?.scrollIntoView({behavior:'smooth',block:'nearest'});
+}
 function palRenderDock(){
-  const host=document.querySelector('#pressLogView .panel'); if(!host) return;
-  let dock=document.getElementById('palDock'); if(!dock){ dock=document.createElement('div'); dock.id='palDock'; host.appendChild(dock); }
+  const sumHost=document.getElementById('plSumPal');
+  const host=sumHost||document.querySelector('#pressLogView .panel'); if(!host) return;
+  let dock=document.getElementById('palDock'); if(!dock||dock.parentNode!==host){ dock?.remove(); dock=document.createElement('div'); dock.id='palDock'; host.appendChild(dock); }
+  dock.classList.toggle('inSum',!!sumHost);
   // 장바구니에서 이미 다 담긴 줄은 정리
   PAL_CART=PAL_CART.filter(c=>{ const {info,left}=palLeft(c.key); if(!info||!left) return false; c.qty=Math.min(left,Math.max(1,Math.round(+c.qty||1))); return true; }); palCartSave();
   const open=PAL.pallets.filter(p=>p.status==='open');
@@ -10977,7 +11027,17 @@ function palRenderDock(){
         <select id="palCartType">${palTypeOptions()}</select>
         <button type="button" class="g" data-palcartgo="put">담기만</button><button type="button" data-palcartgo="print">담고 마감 · 현품표 출력</button></div></div>`;
   }
-  dock.innerHTML=cartHtml+open.map(p=>{ const t=palTotals(p); return `<div class="dk"><b>${palEsc(p.id)}</b><span>${palEsc(palProduct(p).product||'비어 있음')} · ${t.lots}개 LOT · ${palUnit(p)} ${t.pails}${p.maxPails?` / ${p.maxPails}`:''} · ${plFmt(t.kg)} kg</span><button type="button" class="g" data-palopen="${palEsc(p.id)}">상세</button><button type="button" data-palclose="${palEsc(p.id)}">마감 · 현품표 출력</button></div>`; }).join('');
+  const openHtml=open.map(p=>{ const t=palTotals(p); return `<div class="dk"><b>${palEsc(p.id)}</b><span>${palEsc(palProduct(p).product||'비어 있음')} · ${t.lots}개 LOT · ${palUnit(p)} ${t.pails}${p.maxPails?` / ${p.maxPails}`:''} · ${plFmt(t.kg)} kg</span>${sumHost?`<button type="button" class="g" data-palpreview="${palEsc(p.id)}">미리보기</button>`:`<button type="button" class="g" data-palopen="${palEsc(p.id)}">상세</button>`}${sumHost&&!(p.items||[]).length&&!(p.shipped||[]).length?`<button type="button" class="g" data-paldel="${palEsc(p.id)}">빈 파레트 삭제</button>`:''}<button type="button" data-palclose="${palEsc(p.id)}">마감 · 현품표 출력</button>${sumHost&&(p.items||[]).length?`<div class="dkItems">${p.items.map(x=>`<span>${palEsc(x.lot)} <b>${x.pails}${palEsc(x.unit||'')}</b><button type="button" data-palrmx="${palEsc(p.id)}" data-key="${palEsc(x.key)}" title="이 LOT 빼기">✕</button></span>`).join('')}</div>`:''}</div>`; }).join('');
+  if(!sumHost){ dock.innerHTML=cartHtml+openHtml; }
+  else{
+    const K=new Set((window.PL_SUM_KEYS||[]).flat());
+    const done=PAL.pallets.filter(p=>p.status!=='open'&&[...(p.items||[]),...(p.shipped||[])].some(x=>K.has(x.key))).slice(0,30);
+    const zbOn=!!(typeof ZB!=='undefined'&&ZB.ch&&ZB.dev&&ZB.dev.gatt&&ZB.dev.gatt.connected);
+    const doneHtml=done.length?`<table class="palDone"><tr><th>파레트</th><th>상태</th><th>품목</th><th>LOT</th><th>수량</th><th>출력</th><th></th></tr>${done.map(p=>{ const t=palTotals(p), lots=[...new Set([...(p.items||[]),...(p.shipped||[])].map(x=>x.lot))]; return `<tr><td><b>${palEsc(p.id)}</b></td><td>${palEsc(PAL_ST[p.status]||p.status)}${p.reissue?` · 재발행 ${p.reissue}차`:''}</td><td>${palEsc(palProduct(p).product)}</td><td class="lt">${lots.map(palEsc).join(', ')}</td><td>${t.pails}${palEsc(palUnit(p))}</td><td>${p.printCount||0}회</td><td class="ac"><button type="button" class="g" data-palpreview="${palEsc(p.id)}">미리보기</button><button type="button" data-palprint="${palEsc(p.id)}">재출력</button>${p.status==='closed'?`<button type="button" class="r" data-palreopen="${palEsc(p.id)}">마감 취소</button>`:''}</td></tr>`; }).join('')}</table>`:'';
+    dock.innerHTML=`<div class="psHead"><b>▦ 파레트 담기</b><span>요약 표 [🛒 담기] → 수량 조정 → [담고 마감 · 현품표 출력] · 남은 수량은 다음 파레트로</span><span class="stPill zbBtStateX ${zbOn?'done':'err'}">${zbOn?'프린터 연결됨':'프린터 미연결'}</span><button type="button" class="g" data-zbconnect="1">현품표 프린터 연결</button></div>`
+      +(cartHtml||(open.length?'':'<div class="psEmpty">장바구니가 비어 있습니다. 위 요약 표에서 [🛒 담기]를 누르세요.</div>'))+openHtml
+      +(doneHtml?`<div class="psSub">이 기간 LOT가 담긴 파레트 (${done.length})</div>${doneHtml}`:'');
+  }
   const sel=dock.querySelector('#palCartTarget'), ty=dock.querySelector('#palCartType'); if(sel&&ty){ const f=()=>{ ty.style.display=sel.value==='__new'?'':'none'; }; sel.addEventListener('change',f); f(); }
 }
 // 장바구니 → 파레트 (선택: 바로 마감·현품표 출력)
@@ -11236,7 +11296,7 @@ function palCnt(n){ let s=''; while(n>0){ if(n>=20){ const k=Math.min(Math.floor
 /* ---- Zebra ZD421 Web Bluetooth ---- */
 const ZB_SVC='38eb4a80-c570-11e3-9507-0002a5d5c51b', ZB_WR='38eb4a82-c570-11e3-9507-0002a5d5c51b';
 let ZB={dev:null,ch:null};
-function zbUpdateState(){ const el=document.getElementById('zbBtState'); if(!el) return; const on=!!(ZB.ch&&ZB.dev&&ZB.dev.gatt&&ZB.dev.gatt.connected); el.className='stPill '+(on?'done':'err'); el.textContent=on?`프린터 연결됨 · ${ZB.dev.name||'ZD'}`:(navigator.bluetooth?'프린터 미연결':'이 기기는 Bluetooth 출력 불가'); }
+function zbUpdateState(){ try{ const on=!!(ZB.ch&&ZB.dev&&ZB.dev.gatt&&ZB.dev.gatt.connected); document.querySelectorAll('.zbBtStateX').forEach(x=>{ x.className='stPill zbBtStateX '+(on?'done':'err'); x.textContent=on?'프린터 연결됨':'프린터 미연결'; }); }catch(e){} const el=document.getElementById('zbBtState'); if(!el) return; const on=!!(ZB.ch&&ZB.dev&&ZB.dev.gatt&&ZB.dev.gatt.connected); el.className='stPill '+(on?'done':'err'); el.textContent=on?`프린터 연결됨 · ${ZB.dev.name||'ZD'}`:(navigator.bluetooth?'프린터 미연결':'이 기기는 Bluetooth 출력 불가'); }
 async function zbConnect(){
   if(!navigator.bluetooth){ flash('이 브라우저는 Web Bluetooth를 지원하지 않습니다 (Windows·Android의 Chrome/Edge 필요)',true); return false; }
   try{
@@ -11280,6 +11340,12 @@ async function palPreview(id){
 (function palBind(){
   document.getElementById('tabPallet')?.addEventListener('click',()=>showPalletView());
   document.addEventListener('click',e=>{
+    const sb=e.target.closest&&e.target.closest('[data-palsumadd],[data-palrmx],[data-zbconnect]');
+    if(sb){ const d=sb.dataset;
+      if(d.palsumadd!=null) palCartAddMany((window.PL_SUM_KEYS||[])[+d.palsumadd]||[]);
+      else if(d.palrmx){ PAL_SEL=d.palrmx; palRemoveItem(d.palrmx,d.key); }
+      else if(d.zbconnect) zbConnect().then(()=>palRenderDock());
+      return; }
     const cb=e.target.closest&&e.target.closest('[data-palcart],[data-palcartdel],[data-palcartclear],[data-palcartgo]');
     if(cb){ const d=cb.dataset;
       if(d.palcart!=null) palCartAdd(d.palcart);
