@@ -720,6 +720,9 @@ input[type=checkbox]{accent-color:var(--mes-blue);}
 /* 작업지시 카드 */
 .orderCard{border:1.5px solid var(--mes-line)!important;border-radius:14px!important;background:#fff;}
 .orderCard:hover{border-color:#c9d3e3!important;}
+#orderList .orderCard .cardActions{display:none!important;} body.admin-mode #orderList .orderCard.sel .cardActions{display:flex!important;}
+.orderCard.sel{border-color:var(--mes-blue)!important;background:#f8fbff;}
+.orderCard .ocMc{display:inline-block;min-width:30px;margin-right:8px;padding:1px 7px;border-radius:6px;background:#eef2f7;color:#16345c;font-family:var(--sans);font-size:12px;}
 .orderCard.active{border-color:var(--mes-blue)!important;background:#f5f9ff!important;box-shadow:0 0 0 3px rgba(31,95,214,.10);}
 .orderCard .del{border-radius:8px!important;}
 
@@ -925,7 +928,7 @@ body.workspace-open.admin-mode.master-on #masterSubNav{display:flex;}
 <body class="worker-mode">
 
 <header>
-  <div><h1>LABEL PRINT SYSTEM <span class="tag" style="margin-left:8px;">생산계획 기반 출력 · LOT 규칙 · 변경 이력 · 파레트 · v4.33</span></h1></div>
+  <div><h1>LABEL PRINT SYSTEM <span class="tag" style="margin-left:8px;">생산계획 기반 출력 · LOT 규칙 · 변경 이력 · 파레트 · v4.34</span></h1></div>
   <div class="meta">
     <span>작업자</span><input type="text" id="workerName" placeholder="이름 입력">
     <span id="clock"></span>
@@ -1162,13 +1165,16 @@ body.workspace-open.admin-mode.master-on #masterSubNav{display:flex;}
           <label style="display:flex;align-items:center;gap:6px;margin:0;font-size:12.5px;font-weight:800;cursor:pointer;"><input type="checkbox" id="orderSelAll" style="width:auto;margin:0;"> 전체 선택</label>
           <span id="orderSelCount" style="font-size:12px;color:var(--sub);">0건 선택</span>
           <span style="flex:1;"></span>
-          <button type="button" class="miniBtn" id="orderBulkPal" style="font-weight:800;" title="선택한 작업지시의 LOT를 프레스일지 파레트 장바구니에 담기">▦ 팔렛트 라벨</button>
+          <button type="button" class="miniBtn" id="orderSelSameItem" style="font-weight:800;" title="체크한 품목의 작업지시를 날짜와 관계없이 모두 선택">같은 품목 전체 날짜</button>
           <span style="flex-basis:100%;height:0;"></span>
+          <div id="orderBulkActs" style="display:none;flex-wrap:wrap;gap:6px;width:100%;">
+          <button type="button" class="miniBtn" id="orderBulkPal" style="font-weight:800;" title="선택한 작업지시의 LOT를 프레스일지 파레트 장바구니에 담기">▦ 팔렛트 라벨</button>
           <button type="button" class="miniBtn adminOnly" id="orderBulkMerge" style="font-weight:800;" title="체크한 작업지시를 한 LOT로 묶고 드럼번호를 목록 순서대로 이어 붙임">LOT 합치기</button>
           <button type="button" class="miniBtn adminOnly" id="orderBulkSplit" style="font-weight:800;" title="합친 LOT를 원래대로 되돌림">LOT 분리</button>
           <button type="button" class="miniBtn adminOnly" id="orderBulkEdit" style="font-weight:800;">✎ 선택 수정</button>
           <button type="button" class="miniBtn" id="orderBulkDone" style="font-weight:800;color:#1b7a3a;">✔ 선택 완료처리</button>
           <button type="button" class="miniBtn adminOnly" id="orderBulkDel" style="font-weight:800;color:var(--danger);">🗑 선택 삭제</button>
+          </div>
         </div>
         <div id="orderList"></div>
       </div>
@@ -3615,6 +3621,7 @@ function updateOrderBulkBar(vis){
   vis=vis||filteredOrders(); const ids=vis.map(o=>o.id); orderSel=new Set([...orderSel].filter(id=>ids.includes(id)));
   const all=$('orderSelAll'); if(all){ all.checked=ids.length>0&&orderSel.size===ids.length; all.indeterminate=orderSel.size>0&&orderSel.size<ids.length; }
   const c=$('orderSelCount'); if(c) c.textContent=`${orderSel.size}건 선택`;
+  const ba=$('orderBulkActs'); if(ba) ba.style.display=orderSel.size?'flex':'none';
 }
 
 let ORDER_TAB='wait';
@@ -3651,6 +3658,7 @@ function renderOrderList(){
     if(o.customLot && String(o.customLot).trim()){
       lotDisplay = String(o.customLot).trim();
       if(/\{DRUM2?\}/.test(lotDisplay)){ const f=1+(lotDrumOffset(o)||0), t=f+Math.max(1,Math.round(Number(o.batchDrums)||1))-1; lotDisplay=lotDisplay.replace(/\{DRUM2?\}/g,`[${f}~${t}]`); }
+      else if(o.bundleId&&Number(o.drumFrom)>0){ try{ if(lotMembers(o).length>1) lotDisplay+=` (${o.drumFrom}~${o.drumTo})`; }catch(_){} }
     }else if(p){
       try{
         const labelCode = o.labelCode || '';
@@ -3661,11 +3669,12 @@ function renderOrderList(){
         try{ const mem=lotMembers(o); if(mem.length>1){ const f=1+(lotDrumOffset(o)||0), t=f+Math.max(1,Math.round(Number(o.batchDrums)||1))-1; lotDisplay+=` (${f}~${t})`; const A=lotAlloc(o); if(A&&A.sameLot&&t>A.S) lotDisplay+=f>A.S?' · 내부용':` · 내부 ${A.S+1}~${t}`; } }catch(_){}
       }catch(e){}
     }
-    return `<div class="orderCard ${o.id===activeOrderId?'active':''}" data-id="${o.id}">
+    let lotOnly=lotDisplay; const mcName=String(o.machine||'').trim()||'설비 미지정';
+    return `<div class="orderCard ${o.id===activeOrderId?'active':''}${orderSel.has(o.id)?' sel':''}" data-id="${o.id}">
   <label class="orderChk" style="position:absolute;top:0;left:0;bottom:0;width:38px;display:flex;align-items:center;justify-content:center;margin:0;cursor:pointer;z-index:2;"><input type="checkbox" data-osel="${o.id}" style="width:20px;height:20px;margin:0;"${orderSel.has(o.id)?' checked':''}></label>
-  <div class="top" style="padding-left:30px;padding-right:90px;"><span class="pname">${escapeHtml(pname)}${pcolor?` ${escapeHtml(pcolor)}`:''}</span></div>
-  <div class="sub" style="padding-left:30px;font-size:13px;font-weight:800;color:#16345c;">${escapeHtml(lotDisplay)}${o.status==='done'?' <span style="color:#1b7a3a;">· 완료</span>':''}</div>${o.linkCode?`<div class="sub" style="padding-left:30px;font-size:11.5px;color:var(--sub);">→ 연결 ${escapeHtml(o.linkCode)}${o.linkName?` · ${escapeHtml(o.linkName)}`:''}</div>`:''}${o.printedAt?`<div class="sub" style="padding-left:30px;font-size:11.5px;color:var(--mes-green);font-family:var(--sans);font-weight:800;">✔ 출력 확정 ${escapeHtml(o.printedAt)}${o.printedBy?` · ${escapeHtml(o.printedBy)}`:''}${(o.printedDrums||[]).length?` · ${o.printedDrums.length}장`:''}</div>`:''}
-  <div class="cardActions adminOnly" style="position:absolute;top:8px;right:8px;display:flex;gap:4px;align-items:center;z-index:2;">
+  <div class="top" style="padding-left:30px;padding-right:4px;"><span class="pname">${escapeHtml(pname)}${pcolor?` ${escapeHtml(pcolor)}`:''}</span></div>
+  <div class="sub ocLine" style="padding-left:30px;font-size:13px;font-weight:800;color:#16345c;"><span class="ocMc">${escapeHtml(mcName)}</span>${escapeHtml(lotOnly)}${o.status==='done'?' <span style="color:#1b7a3a;">· 완료</span>':''}</div>${o.linkCode?`<div class="sub" style="padding-left:30px;font-size:11.5px;color:var(--sub);">→ 연결 ${escapeHtml(o.linkCode)}${o.linkName?` · ${escapeHtml(o.linkName)}`:''}</div>`:''}${o.printedAt?`<div class="sub" style="padding-left:30px;font-size:11.5px;color:var(--mes-green);font-family:var(--sans);font-weight:800;">✔ 출력 확정 ${escapeHtml(o.printedAt)}${o.printedBy?` · ${escapeHtml(o.printedBy)}`:''}${(o.printedDrums||[]).length?` · ${o.printedDrums.length}장`:''}</div>`:''}
+  <div class="cardActions adminOnly" style="display:flex;gap:4px;align-items:center;margin:8px 0 0 30px;">
     <button type="button" class="editOrderBtn" data-edit="${o.id}" style="font-size:11px;color:var(--navy);background:#eef2f7;border:1px solid #ccd5e0;border-radius:4px;cursor:pointer;padding:2px 7px;font-weight:700;">수정</button>
     <button type="button" class="editOrderBtn" data-audit="${o.id}" style="font-size:11px;color:var(--navy);background:#fff;border:1px solid #ccd5e0;border-radius:4px;cursor:pointer;padding:2px 7px;font-weight:700;">이력</button>
     <button type="button" class="del" data-del="${o.id}">삭제</button>
@@ -3695,7 +3704,7 @@ function renderOrderList(){
     renderOrderList();await saveWorkOrders();flash('작업지시를 삭제했습니다');
   }));
   wrap.querySelectorAll('[data-osel]').forEach(cb=>cb.addEventListener('change',()=>{
-    const id=+cb.dataset.osel; if(cb.checked) orderSel.add(id); else orderSel.delete(id); updateOrderBulkBar(list);
+    const id=+cb.dataset.osel; if(cb.checked) orderSel.add(id); else orderSel.delete(id); cb.closest('.orderCard')?.classList.toggle('sel',cb.checked); updateOrderBulkBar(list);
   }));
   updateOrderBulkBar(list);
 }
@@ -3776,20 +3785,25 @@ $('orderBulkEdit')?.addEventListener('click',()=>{
   const keep='<option value="">(변경 안 함)</option>';
   m.innerHTML=`<div class="card" style="max-width:520px;"><div style="display:flex;justify-content:space-between;align-items:center;"><h3>선택 수정 · ${list.length}건</h3><button class="x" data-close>✕</button></div>
     <div class="sub">입력하거나 고른 항목만 바뀝니다. 비워 둔 항목은 그대로 둡니다.</div>
+    <div style="margin-top:10px;"><label>제품 (품목)</label><input type="search" id="obeProdQ" placeholder="품목코드 / 품목명 검색 (변경할 때만)" autocomplete="off" style="margin-bottom:6px;"><select id="obeProd"><option value="">(변경 안 함)</option></select></div>
     <div class="row2" style="gap:10px;margin-top:10px;"><div><label>생산일자</label><input type="date" id="obeDate"></div><div><label>주 / 야</label><select id="obeShift">${keep}<option>주간</option><option>야간</option></select></div></div>
     <div class="row2" style="gap:10px;margin-top:8px;"><div><label>설비명 (믹서)</label><select id="obeMachine">${keep}${['M1','M2','M3','M4','M5','M6'].map(x=>`<option>${x}</option>`).join('')}</select></div><div><label>진행 상태</label><select id="obeStatus">${keep}<option value="pending">대기 (미완료)</option><option value="in_progress">진행중</option><option value="done">완료</option></select></div></div>
     <div class="row2" style="gap:10px;margin-top:8px;"><div><label>배치당 드럼 수</label><input type="number" id="obeDrums" min="1" placeholder="변경 안 함"></div><div><label>드럼당 중량 (kg)</label><input type="number" step="any" id="obeWeight" placeholder="변경 안 함"></div></div>
     <div style="margin-top:8px;"><label>공유 / 메모</label><input type="text" id="obeMemo" placeholder="변경 안 함"></div>
     <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:14px;"><button type="button" class="btn btn-ghost auto" data-close>취소</button><button type="button" class="btn btn-primary auto" id="obeSave">${list.length}건 저장</button></div></div>`;
   document.body.appendChild(m);
+  const fillP=()=>{ const q=m.querySelector('#obeProdQ').value, sel=m.querySelector('#obeProd'), cur=sel.value; const idx=q?ALL_PRODUCTS.map((p,i)=>i).filter(i=>eoMatch(ALL_PRODUCTS[i],q)).slice(0,300):[]; sel.innerHTML='<option value="">(변경 안 함)</option>'+idx.map(i=>`<option value="${i}">${escapeHtml(productDisplay(ALL_PRODUCTS[i]))}</option>`).join(''); sel.value=idx.map(String).includes(cur)?cur:(idx.length?String(idx[0]):''); };
+  m.querySelector('#obeProdQ').addEventListener('input',fillP);
   m.addEventListener('click',e=>{ if(e.target===m||e.target.closest('[data-close]')) m.remove(); });
   m.querySelector('#obeSave').addEventListener('click',async()=>{
     const v=id=>String(m.querySelector(id).value||'').trim();
     const ch={}; if(v('#obeDate')) ch.date=v('#obeDate'); if(v('#obeShift')) ch.shift=v('#obeShift'); if(v('#obeMachine')) ch.machine=v('#obeMachine'); if(v('#obeStatus')) ch.status=v('#obeStatus');
     if(v('#obeDrums')){ const d=Math.round(+v('#obeDrums')); if(!(d>=1)){ flash('드럼 수는 1 이상',true); return; } ch.batchDrums=d; }
     if(v('#obeWeight')) ch.batchWeight=+v('#obeWeight'); if(v('#obeMemo')) ch.memo=v('#obeMemo');
+    const pv=v('#obeProd'); let np=null; if(pv!==''){ np=ALL_PRODUCTS[+pv]; if(np){ const variant=(availableVariants(np)[0]||''); const lc=normalizeSelectedLabelType(np,'',variant); Object.assign(ch,{productIdx:+pv,productMasterId:np.masterId||'',productProfileKey:np.importProfileKey||'',productCode:np.code||'',productName:np.shortName||np.name||np.scheduleName||'',variant,labelCode:lc,lotRuleId:labelEffectiveLotRule(np,lc,variant)||getProductLotRuleId(np)}); } }
     if(!Object.keys(ch).length){ flash('바꿀 항목을 입력하세요',true); return; }
-    const lotCh=['date','shift','machine'].some(k=>k in ch);
+    if(np&&!confirm(`선택한 ${list.length}건의 제품을 ${np.code} ${np.shortName||np.name||''}(으)로 바꿀까요? 라벨·LOT 규칙도 새 제품 기준으로 바뀝니다.`)) return;
+    const lotCh=['date','shift','machine','productCode'].some(k=>k in ch);
     if(lotCh&&list.some(o=>o.printedAt)){ const why=prompt('이미 라벨이 출력된 작업지시가 포함되어 있어 LOT가 바뀔 수 있습니다.\n변경 사유를 입력하세요 (취소하면 저장하지 않습니다)',''); if(why===null||!String(why).trim()){ flash('변경 사유가 없어 저장하지 않았습니다',true); return; } window.KSA_AUDIT_REASON=String(why).trim(); }
     list.forEach(o=>Object.assign(o,ch)); bundleRenumber();
     window.KSA_AUDIT_SOURCE=`선택 수정 (${list.length}건)`;
@@ -3797,6 +3811,14 @@ $('orderBulkEdit')?.addEventListener('click',()=>{
     m.remove(); orderSel=new Set(); renderOrderList(); try{ refreshActiveOrderPanel(); if(activeOrderId) autoPreviewOrder(); }catch(_){}
     flash(`${list.length}건을 수정했습니다`);
   });
+});
+$('orderSelSameItem')?.addEventListener('click',()=>{
+  const codes=new Set(orderSelList().map(o=>plCodeOf(o))); if(!codes.size){ flash('기준이 될 품목을 먼저 하나 이상 체크하세요',true); return; }
+  if($('orderFilter')) $('orderFilter').value='all'; if($('orderFilterDate')) $('orderFilterDate').style.display='none';
+  orderMachineFilter='ALL'; try{ syncOrderMachineFilterButtons(); }catch(_){}
+  const vis=filteredOrders(); vis.forEach(o=>{ if(codes.has(plCodeOf(o))) orderSel.add(o.id); });
+  renderOrderList();
+  flash(`${[...codes].join(', ')} · 전체 날짜 ${vis.filter(o=>codes.has(plCodeOf(o))).length}건 선택 (${ORDER_TAB==='done'?'확정':'출력 대기'} 탭 기준)`);
 });
 $('orderBulkPal')?.addEventListener('click',async()=>{
   const list=orderSelList(); if(!list.length){ flash('팔렛트에 담을 작업지시를 선택하세요',true); return; }
