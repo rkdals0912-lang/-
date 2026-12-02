@@ -10936,7 +10936,11 @@ function palRowInfo(key){
   }
   // 드럼·박스: 칸 1개 = 1개, 칸에 입력한 무게를 그대로 사용
   const cells=(rec.cells||[]).map(v=>String(v??'').trim()), filled=cells.filter(Boolean).length;
-  if(!it||!filled) return null;
+  if(!it) return null;
+  if(!filled){   // 무게 미입력: 작업지시 드럼(개) 수로 담기 (kg은 0, 나중에 무게 입력 시 새로 담는 분부터 반영)
+    if(!(+it.n>0)) return null;
+    return {d,s,code,lot,mode:'plan',noWeight:true,unit,cells:[],total:+it.n,totalKg:0,product:product||code};
+  }
   const total=Math.max(it.n||0,filled);
   return {d,s,code,lot,mode:'cell',unit,cells,total,totalKg:plSum(cells),product:product||code};
 }
@@ -10982,7 +10986,7 @@ async function palDecoratePressLog(){
 // 요약 표: 줄(같은 날·근무조·설비·품목)마다 담김/남음 + [🛒 담기]
 function palSumStat(keys){
   let total=0,packed=0,unit='',noW=0;
-  (keys||[]).forEach(k=>{ const {info,pk}=palLeft(k); if(!info){ noW++; return; } total+=info.total; packed+=Math.min(info.total,pk.pails); unit=unit||info.unit; });
+  (keys||[]).forEach(k=>{ const {info,pk}=palLeft(k); if(!info) return; if(info.noWeight) noW++; total+=info.total; packed+=Math.min(info.total,pk.pails); unit=unit||info.unit; });
   return {total,packed,left:total-packed,unit:unit||'',noW,n:(keys||[]).length};
 }
 function palDecorateSummary(){
@@ -10990,8 +10994,8 @@ function palDecorateSummary(){
   document.querySelectorAll('table.plSum td.palc[data-sumi]').forEach(td=>{
     const keys=K[+td.dataset.sumi]||[], st=palSumStat(keys); T+=st.total; P+=st.packed; u=u||st.unit;
     const inCart=keys.filter(k=>PAL_CART.some(c=>c.key===k)).length;
-    if(!st.total){ td.innerHTML='<span class="psNo">무게 미입력</span>'; return; }
-    td.innerHTML=`<div class="psQ${st.left?'':' full'}">${st.packed} / ${st.total}${palEsc(st.unit)}</div>`+(st.left?`<button type="button" class="psBtn${inCart?' on':''}" data-palsumadd="${td.dataset.sumi}">${inCart?'🛒 담김':`🛒 담기 ${st.left}`}</button>`:'<span class="psDone">완료</span>')+(st.noW?`<div class="psNo">${st.noW}개 LOT 무게 미입력</div>`:'');
+    if(!st.total){ td.innerHTML='<span class="psNo">작업지시 수량 없음</span>'; return; }
+    td.innerHTML=`<div class="psQ${st.left?'':' full'}">${st.packed} / ${st.total}${palEsc(st.unit)}</div>`+(st.left?`<button type="button" class="psBtn${inCart?' on':''}" data-palsumadd="${td.dataset.sumi}">${inCart?'🛒 담김':`🛒 담기 ${st.left}`}</button>`:'<span class="psDone">완료</span>')+(st.noW?`<div class="psNo">${st.noW===st.n?'무게 미입력 · 드럼 수 기준':`${st.noW}개 LOT 무게 미입력`}</div>`:'');
   });
   const tt=document.getElementById('plSumPalTot'); if(tt) tt.textContent=T?`${P} / ${T}${u}`:'';
 }
@@ -11022,7 +11026,7 @@ function palRenderDock(){
     const code=rows[0].info.code, unit=rows[0].info.unit, tq=rows.reduce((a,r)=>a+r.c.qty,0), tk=Math.round(rows.reduce((a,r)=>a+r.kg,0)*100)/100;
     const cands=open.filter(p=>!palProduct(p).code||palProduct(p).code===code);
     cartHtml=`<div class="cart"><div class="cartHead"><b>🛒 장바구니</b><span>${palEsc(rows[0].info.product)} · ${rows.length}개 LOT · ${tq}${unit} · ${plFmt(tk)} kg</span><button type="button" class="lnk" data-palcartclear="1">비우기</button></div>
-      <table class="cartTbl"><tbody>${rows.map(r=>`<tr><td><b>${palEsc(r.info.lot)}</b><div class="sub">${palEsc(r.info.d)} ${palEsc(r.info.s)} · 남음 ${r.left}${unit}</div></td><td class="q"><input type="number" min="1" max="${r.left}" value="${r.c.qty}" data-palcartqty="${palEsc(r.c.key)}"> ${unit}</td><td class="k">${plFmt(r.kg)} kg</td><td><button type="button" class="x" data-palcartdel="${palEsc(r.c.key)}">✕</button></td></tr>`).join('')}</tbody></table>
+      <table class="cartTbl"><tbody>${rows.map(r=>`<tr><td><b>${palEsc(r.info.lot)}</b><div class="sub">${palEsc(r.info.d)} ${palEsc(r.info.s)} · 남음 ${r.left}${unit}${r.info.noWeight?' · 무게 미입력':''}</div></td><td class="q"><input type="number" min="1" max="${r.left}" value="${r.c.qty}" data-palcartqty="${palEsc(r.c.key)}"> ${unit}</td><td class="k">${plFmt(r.kg)} kg</td><td><button type="button" class="x" data-palcartdel="${palEsc(r.c.key)}">✕</button></td></tr>`).join('')}</tbody></table>
       <div class="cartFoot"><select id="palCartTarget">${cands.map(p=>{ const t=palTotals(p); return `<option value="${palEsc(p.id)}">${palEsc(p.id)} 에 추가 (${t.pails}/${p.maxPails})</option>`; }).join('')}<option value="__new"${cands.length?'':' selected'}>＋ 새 파레트</option></select>
         <select id="palCartType">${palTypeOptions()}</select>
         <button type="button" class="g" data-palcartgo="put">담기만</button><button type="button" data-palcartgo="print">담고 마감 · 현품표 출력</button></div></div>`;
@@ -11068,6 +11072,7 @@ async function palCartCommit(andPrint){
 }
 function palKgFor(info,pk,n){
   const left=Math.max(0,info.total-pk.pails);
+  if(info.mode==='plan') return 0;
   if(info.mode==='cell') return plSum(info.cells.slice(pk.pails,pk.pails+n));
   if(n>=left) return Math.round((info.totalKg-pk.kg)*100)/100;
   return Math.round(n*info.kgEach*100)/100;
